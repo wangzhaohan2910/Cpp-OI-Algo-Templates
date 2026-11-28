@@ -27,20 +27,31 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install astyle (latest)
+      - name: Resolve latest astyle version
+        id: ver
         run: |
-          mkdir -p "$HOME/tools"
-          wget -q -L "https://sourceforge.net/projects/astyle/files/latest/download" \
-            -O "$HOME/astyle.zip"
-          unzip -q -o "$HOME/astyle.zip" -d "$HOME/tools" || \
-            tar -xzf "$HOME/astyle.zip" -C "$HOME/tools"
-          ASTYLE_BIN=$(find "$HOME/tools" -type f -name astyle -perm -u+x | head -1)
-          if [ -z "$ASTYLE_BIN" ]; then
-            echo "::error::astyle binary not found after extraction"
-            ls -R "$HOME/tools" | head -50
+          VER=$(wget -q -O - \
+            "https://sourceforge.net/projects/astyle/files/astyle/" \
+            | grep -oE 'astyle%20[0-9]+\.[0-9]+\.[0-9]+' \
+            | sed 's/astyle%20//' \
+            | sort -V | tail -1)
+          if [ -z "$VER" ]; then
+            echo "::error::failed to resolve latest astyle version"
             exit 1
           fi
-          echo "$(dirname "$ASTYLE_BIN")" >> "$GITHUB_PATH"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "Latest astyle version: $VER"
+
+      - name: Install astyle (build from release tarball)
+        run: |
+          VER="${{ steps.ver.outputs.version }}"
+          mkdir -p "$HOME/tools"
+          wget -q -L \
+            "https://sourceforge.net/projects/astyle/files/astyle/astyle%20${VER}/astyle-${VER}.tar.bz2/download" \
+            -O "$HOME/astyle.tar.bz2"
+          tar -xjf "$HOME/astyle.tar.bz2" -C "$HOME/tools"
+          make -C "$HOME/tools/astyle-${VER}/build/gcc" -j"$(nproc)"
+          echo "$HOME/tools/astyle-${VER}/build/gcc/bin" >> "$GITHUB_PATH"
 
       - name: Show compiler version
         run: g++ --version

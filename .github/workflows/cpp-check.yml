@@ -27,20 +27,22 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Resolve latest astyle version
+      - name: Resolve astyle version (follow Arch extra)
         id: ver
         run: |
           VER=$(wget -q -O - \
-            "https://sourceforge.net/projects/astyle/files/astyle/" \
-            | grep -oE 'astyle%20[0-9]+\.[0-9]+\.[0-9]+' \
-            | sed 's/astyle%20//' \
-            | sort -V | tail -1)
-          if [ -z "$VER" ]; then
-            echo "::error::failed to resolve latest astyle version"
+            "https://archlinux.org/packages/search/json/?name=astyle" \
+            | grep -oE '"pkgver":"[0-9.]+"' \
+            | head -1 \
+            | sed 's/.*"pkgver":"//; s/"$//')
+
+          if ! printf '%s' "$VER" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::failed to resolve astyle version from Arch (got: '$VER')"
             exit 1
           fi
+
           echo "version=$VER" >> "$GITHUB_OUTPUT"
-          echo "Latest astyle version: $VER"
+          echo "astyle version (Arch extra): $VER"
 
       - name: Install astyle (build from release tarball)
         run: |

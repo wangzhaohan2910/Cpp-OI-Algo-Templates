@@ -27,20 +27,32 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install tools
+      - name: Install astyle (latest)
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes astyle
+          mkdir -p "$HOME/tools"
+          wget -q -L "https://sourceforge.net/projects/astyle/files/latest/download" \
+            -O "$HOME/astyle.zip"
+          unzip -q -o "$HOME/astyle.zip" -d "$HOME/tools" || \
+            tar -xzf "$HOME/astyle.zip" -C "$HOME/tools"
+          ASTYLE_BIN=$(find "$HOME/tools" -type f -name astyle -perm -u+x | head -1)
+          if [ -z "$ASTYLE_BIN" ]; then
+            echo "::error::astyle binary not found after extraction"
+            ls -R "$HOME/tools" | head -50
+            exit 1
+          fi
+          echo "$(dirname "$ASTYLE_BIN")" >> "$GITHUB_PATH"
 
       - name: Show compiler version
         run: g++ --version
-        
+
+      - name: Show astyle version
+        run: astyle --version
+
       - name: Debug astyle config
         run: |
           ls -la .astylerc
           cat .astylerc
-          astyle --version
-          
+
       - name: Format C++ files
         run: astyle "*.cpp"
 

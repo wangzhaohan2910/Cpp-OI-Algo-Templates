@@ -117,22 +117,11 @@ jobs:
             done < "$diagnostics"
           }
 
-          compile_template() {
-            local diagnostics status
-            diagnostics=$(mktemp)
-            g++ -std=c++26 -Wall -Wextra -fsyntax-only template.cpp 2>"$diagnostics"
-            status=$?
-            cat "$diagnostics" >&2
-            annotate_warnings "$diagnostics"
-            rm -f "$diagnostics"
-            return "$status"
-          }
-
           compile_combined() {
             local file="$1" diagnostics status
             diagnostics=$(mktemp)
-            cat template.cpp $file > /tmp/$file
-            g++ -std=c++26 -Wall -Wextra /tmp/$file -fsyntax-only -I"$(dirname "$file")" 2>"$diagnostics"
+            cat template.cpp $file > ~/$file
+            g++ -std=c++26 -Wall -Wextra ~/$file -fsyntax-only 2>"$diagnostics"
             status=$?
             cat "$diagnostics" >&2
             annotate_warnings "$diagnostics"
@@ -140,10 +129,13 @@ jobs:
             return "$status"
           }
 
-          fail=0
-          if ! compile_template; then
-            fail=1
-          fi
+          local diagnostics status
+          diagnostics=$(mktemp)
+          g++ -std=c++26 -Wall -Wextra -fsyntax-only template.cpp 2>"$diagnostics"
+          fail=$?
+          cat "$diagnostics" >&2
+          annotate_warnings "$diagnostics"
+          rm -f "$diagnostics"
 
           while IFS= read -r -d '' file; do
             [[ "$file" == "template.cpp" ]] && continue

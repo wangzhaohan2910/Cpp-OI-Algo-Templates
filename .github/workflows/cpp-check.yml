@@ -100,20 +100,55 @@ jobs:
             git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
           fi
 
-      - name: Check template.cpp syntax
-        run: g++ -std=c++26 -fsyntax-only template.cpp
-
-      - name: Check each remaining C++ file
+      - name: Check C++ syntax and report compiler warnings
         shell: bash
         run: |
           set -uo pipefail
 
+          # Turn GCC warning diagnostics into GitHub Actions warning annotations,
+          # while preserving the original compiler output and exit status.
+          annotate_warnings() {
+            local diagnostics="$1" line message
+            while IFS= read -r line; do
+              [[ "$line" == *": warning:"* ]] || continue
+              message="${line//'%'/'%25'}"
+              message="${message//$'\r'/'%0D'}"
+              printf '::warning title=C++ compiler warning::%s\n' "$message"
+            done < "$diagnostics"
+          }
+
+          compile_template() {
+            local diagnostics status
+            diagnostics=$(mktemp)
+            g++ -std=c++26 -Wall -Wextra -Wpedantic -fsyntax-only template.cpp 2>"$diagnostics"
+            status=$?
+            cat "$diagnostics" >&2
+            annotate_warnings "$diagnostics"
+            rm -f "$diagnostics"
+            return "$status"
+          }
+
+          compile_combined() {
+            local file="$1" diagnostics status
+            diagnostics=$(mktemp)
+            cat template.cpp "$file" | g++ -std=c++26 -Wall -Wextra -Wpedantic -x c++ -fsyntax-only -I"$(dirname "$file")" - 2>"$diagnostics"
+            status=$?
+            cat "$diagnostics" >&2
+            annotate_warnings "$diagnostics"
+            rm -f "$diagnostics"
+            return "$status"
+          }
+
           fail=0
+          if ! compile_template; then
+            fail=1
+          fi
+
           while IFS= read -r -d '' file; do
             [[ "$file" == "./template.cpp" ]] && continue
 
             echo "::group::Checking template.cpp + $file"
-            if cat template.cpp "$file" | g++ -std=c++26 -x c++ -fsyntax-only -I"$(dirname "$file")" -; then
+            if compile_combined "$file"; then
               echo "OK"
             else
               fail=1
@@ -121,4 +156,4 @@ jobs:
             echo "::endgroup::"
           done < <(find . -type f -name '*.cpp' -print0)
 
-          exit $fail
+          exit "$fail"

@@ -120,8 +120,8 @@ jobs:
           compile_combined() {
             local file="$1" diagnostics status
             diagnostics=$(mktemp)
-            cat template.cpp $file > ~/$file
-            g++ -std=c++26 -Wall -Wextra ~/$file -fsyntax-only 2>"$diagnostics"
+            cat template.cpp $file > /tmp/$file
+            g++ -std=c++26 -Wall -Wextra /tmp/$file -fsyntax-only 2>"$diagnostics"
             status=$?
             cat "$diagnostics" >&2
             annotate_warnings "$diagnostics"
@@ -146,6 +146,6 @@ jobs:
               fail=1
             fi
             echo "::endgroup::"
-          done < <(find . -type f -name '*.cpp' -print0 -printf "%P\n")
+          done < <(find . -type f -name '*.cpp' -printf "%P\n")
 
           exit $fail

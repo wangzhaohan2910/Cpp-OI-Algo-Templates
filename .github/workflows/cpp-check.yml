@@ -129,7 +129,6 @@ jobs:
             return "$status"
           }
 
-          local diagnostics status
           diagnostics=$(mktemp)
           g++ -std=c++26 -Wall -Wextra -fsyntax-only template.cpp 2>"$diagnostics"
           fail=$?

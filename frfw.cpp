@@ -34,7 +34,7 @@ private:
     {
         if (__builtin_expect(window_data != nullptr, 1))
             munmap(const_cast<char * >(window_data), window_size),
-                   window_data = nullptr;
+            window_data = nullptr;
         if (__builtin_expect(window_pos >= file_size, 0))
         {
             window_ptr = window_end = nullptr;

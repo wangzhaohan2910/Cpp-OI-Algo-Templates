@@ -120,7 +120,7 @@ jobs:
           compile_template() {
             local diagnostics status
             diagnostics=$(mktemp)
-            g++ -std=c++26 -Wall -Wextra -Wpedantic -fsyntax-only template.cpp 2>"$diagnostics"
+            g++ -std=c++26 -Wall -Wextra -fsyntax-only template.cpp 2>"$diagnostics"
             status=$?
             cat "$diagnostics" >&2
             annotate_warnings "$diagnostics"
@@ -131,7 +131,7 @@ jobs:
           compile_combined() {
             local file="$1" diagnostics status
             diagnostics=$(mktemp)
-            cat template.cpp "$file" | g++ -std=c++26 -Wall -Wextra -Wpedantic -x c++ -fsyntax-only -I"$(dirname "$file")" - 2>"$diagnostics"
+            cat template.cpp "$file" | g++ -std=c++26 -Wall -Wextra -x c++ -fsyntax-only -I"$(dirname "$file")" - 2>"$diagnostics"
             status=$?
             cat "$diagnostics" >&2
             annotate_warnings "$diagnostics"

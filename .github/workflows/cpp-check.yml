@@ -74,17 +74,6 @@ jobs:
           fi
           echo "$HOME/astyle/AStyle/build/gcc/bin" >> "$GITHUB_PATH"
 
-      - name: Show compiler version
-        run: g++ --version
-
-      - name: Show astyle version
-        run: astyle --version
-
-      - name: Debug astyle config
-        run: |
-          ls -la .astylerc
-          cat .astylerc
-
       - name: Format C++ files
         run: astyle "*.cpp"
 
@@ -122,7 +111,6 @@ jobs:
             diagnostics=$(mktemp)
             g++ -std=c++26 -Wall -Wextra -include template.cpp $file -fsyntax-only 2>"$diagnostics"
             status=$?
-            cat "$diagnostics" >&2
             annotate_warnings "$diagnostics"
             rm -f "$diagnostics"
             return "$status"
@@ -137,14 +125,9 @@ jobs:
 
           while IFS= read -r -d '' file; do
             [[ "$file" == "./template.cpp" ]] && continue
-
-            echo "::group::Checking template.cpp + $file"
-            if compile_combined "$file"; then
-              echo "OK"
-            else
+            if ! compile_combined "$file"; then
               fail=1
             fi
-            echo "::endgroup::"
           done < <(find . -type f -name '*.cpp' -print0)
 
           exit $fail

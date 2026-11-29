@@ -156,4 +156,4 @@ jobs:
             echo "::endgroup::"
           done < <(find . -type f -name '*.cpp' -print0)
 
-          exit "$fail"
+          exit $fail

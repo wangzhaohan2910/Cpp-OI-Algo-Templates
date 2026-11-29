@@ -131,8 +131,8 @@ jobs:
           compile_combined() {
             local file="$1" diagnostics status
             diagnostics=$(mktemp)
-            cat template.cpp $file > $file
-            g++ -std=c++26 -Wall -Wextra $file -fsyntax-only -I"$(dirname "$file")" 2>"$diagnostics"
+            cat template.cpp $file > /tmp/$file
+            g++ -std=c++26 -Wall -Wextra /tmp/$file -fsyntax-only -I"$(dirname "$file")" 2>"$diagnostics"
             status=$?
             cat "$diagnostics" >&2
             annotate_warnings "$diagnostics"

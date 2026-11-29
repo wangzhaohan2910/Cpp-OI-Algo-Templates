@@ -120,8 +120,7 @@ jobs:
           compile_combined() {
             local file="$1" diagnostics status
             diagnostics=$(mktemp)
-            cat template.cpp $file > /tmp/$file
-            g++ -std=c++26 -Wall -Wextra /tmp/$file -fsyntax-only 2>"$diagnostics"
+            g++ -std=c++26 -Wall -Wextra -include template.cpp $file -fsyntax-only 2>"$diagnostics"
             status=$?
             cat "$diagnostics" >&2
             annotate_warnings "$diagnostics"
@@ -137,7 +136,7 @@ jobs:
           rm -f "$diagnostics"
 
           while IFS= read -r -d '' file; do
-            [[ "$file" == "template.cpp" ]] && continue
+            [[ "$file" == "./template.cpp" ]] && continue
 
             echo "::group::Checking template.cpp + $file"
             if compile_combined "$file"; then
@@ -146,6 +145,6 @@ jobs:
               fail=1
             fi
             echo "::endgroup::"
-          done < <(find . -type f -name '*.cpp' -printf "%P\n")
+          done < <(find . -type f -name '*.cpp' -print0)
 
           exit $fail

@@ -146,7 +146,7 @@ jobs:
           fi
 
           while IFS= read -r -d '' file; do
-            [[ "$file" == "./template.cpp" ]] && continue
+            [[ "$file" == "template.cpp" ]] && continue
 
             echo "::group::Checking template.cpp + $file"
             if compile_combined "$file"; then

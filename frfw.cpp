@@ -34,7 +34,7 @@ private:
     {
         if (__builtin_expect(window_data != nullptr, 1))
             munmap(const_cast<char * >(window_data), window_size),
-            window_data = nullptr;
+                   window_data = nullptr;
         if (__builtin_expect(window_pos >= file_size, 0))
         {
             window_ptr = window_end = nullptr;
@@ -275,7 +275,7 @@ public:
             char c = get_char();
             while (__builtin_expect(c != '\0', 1) && c > ' ')
                 s.push_back(c),
-                c = get_char();
+                            c = get_char();
             if (__builtin_expect(c != '\0', 0))
                 unget_char(c);
             value = std::move(s);

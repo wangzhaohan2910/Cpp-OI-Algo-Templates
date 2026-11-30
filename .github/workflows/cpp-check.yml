@@ -27,52 +27,61 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      # 跟着 Arch 官方打包口径走：extra 仓库的 pkgver。
-      # 用结构化 JSON 接口，不抓 HTML、不受 Cloudflare 降级页面影响。
-      # 注意响应体里冒号后带空格（"pkgver": "3.6.19"），
-      # 所以这里用 json 解析而不是裸正则——上一版就是栽在这个空格上。
-      - name: Resolve astyle version (follow Arch extra)
-        id: ver
+      - name: Resolve and install latest astyle release
+        id: astyle
         run: |
           set -euo pipefail
-          URL="https://archlinux.org/packages/extra/x86_64/astyle/json/"
-          VER=$(curl -fsSL --retry 3 --max-time 60 "$URL" \
-                | python3 -c 'import json,sys; print(json.load(sys.stdin)["pkgver"])') || VER=""
 
-          if ! printf '%s' "$VER" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo "::error::failed to resolve astyle pkgver from Arch extra (got: '$VER')"
-            exit 1
-          fi
+          API="https://gitlab.com/api/v4/projects/saalen%2Fastyle/releases/permalink/latest"
+          RELEASE_JSON=$(curl -fsSL --retry 3 --max-time 60 "$API")
 
-          # Arch 的 PKGBUILD 是 git+...#tag=$pkgver，所以必须确认上游有这个 tag，
-          # 否则 clone 阶段才会报错，日志更难读。
-          if ! git ls-remote --tags https://gitlab.com/saalen/astyle.git "refs/tags/$VER" \
-               | grep -q "refs/tags/$VER"; then
-            echo "::error::upstream tag $VER not found (Arch package not released upstream yet?)"
+          VER=$(printf '%s' "$RELEASE_JSON" |
+            python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])')
+
+          ARCHIVE_URL=$(printf '%s' "$RELEASE_JSON" |
+            python3 -c '
+          import json, sys
+          release = json.load(sys.stdin)
+
+          for source in release.get("assets", {}).get("sources", []):
+              if source.get("format") == "tar.bz2":
+                  print(source["url"])
+                  break
+          ')
+
+          if [[ ! "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
+             [[ -z "${ARCHIVE_URL:-}" ]]; then
+            echo "::error::failed to resolve latest AStyle release"
             exit 1
           fi
 
           echo "version=$VER" >> "$GITHUB_OUTPUT"
-          echo "astyle version (Arch extra): $VER"
+          echo "archive_url=$ARCHIVE_URL" >> "$GITHUB_OUTPUT"
+          echo "AStyle version: $VER"
 
-      # 与 Arch PKGBUILD 完全同源：按 tag 浅克隆，不跟 HEAD 开发快照。
-      # tag 不可变，拿到的永远是正式发布状态——不会拉到编不过的中间态。
-      # 实测：3.6.19 -> make release -> AStyle/build/gcc/bin/astyle
-      #       -> Artistic Style Version 3.6.19
-      - name: Install astyle (build from the tag Arch pins)
-        run: |
-          set -euo pipefail
-          VER="${{ steps.ver.outputs.version }}"
-          git clone --depth 1 --branch "$VER" \
-            https://gitlab.com/saalen/astyle.git "$HOME/astyle"
-          # 构建目录是 AStyle/build/gcc（仓库根下多一层 AStyle）
-          make -C "$HOME/astyle/AStyle/build/gcc" -j"$(nproc)" release
-          if [ ! -x "$HOME/astyle/AStyle/build/gcc/bin/astyle" ]; then
-            echo "::error::astyle binary not found after build"
-            ls -R "$HOME/astyle/AStyle/build/gcc" | head -50
+          curl -fsSL --retry 3 --max-time 120 "$ARCHIVE_URL" |
+            tar -xj -C "$HOME"
+
+          ASTYLE_DIR=$(find "$HOME" -mindepth 1 -maxdepth 1 -type d \
+            -iname "*astyle*" -print -quit)
+
+          if [[ -z "$ASTYLE_DIR" ]]; then
+            echo "::error::could not locate extracted AStyle directory"
             exit 1
           fi
-          echo "$HOME/astyle/AStyle/build/gcc/bin" >> "$GITHUB_PATH"
+
+          make -C "$ASTYLE_DIR/AStyle/build/gcc" \
+            -j"$(nproc)" release
+
+          ASTYLE_BIN="$ASTYLE_DIR/AStyle/build/gcc/bin/astyle"
+
+          if [[ ! -x "$ASTYLE_BIN" ]]; then
+            echo "::error::astyle binary not found after build"
+            ls -R "$ASTYLE_DIR/AStyle/build/gcc" | head -50
+            exit 1
+          fi
+
+          echo "$(dirname "$ASTYLE_BIN")" >> "$GITHUB_PATH"
 
       - name: Format C++ files
         run: astyle "*.cpp"

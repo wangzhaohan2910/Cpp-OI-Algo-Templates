@@ -65,7 +65,7 @@ struct bigint final : std::vector<bool>
     // ==========================================
     // 6. 比较运算符 (C++20)
     // ==========================================
-    bool operator==(const bigint &) const=default;
+    bool operator==(const bigint &) const = default;
     std::strong_ordering operator<=>(const bigint &) const;
 
     // ==========================================

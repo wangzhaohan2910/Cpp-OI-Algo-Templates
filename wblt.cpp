@@ -6,7 +6,6 @@
 template <typename Key>
 class PersistentWBLT
 {
-private:
     struct Node
     {
         int l, r;
@@ -255,7 +254,7 @@ public:
 };
 
 template <typename Key>
-PersistentWBLT<Key>::Node PersistentWBLT<Key>::t[MAXN];
+typename PersistentWBLT<Key>::Node PersistentWBLT<Key>::t[MAXN];
 
 template <typename Key>
 int PersistentWBLT<Key>::pool = 0;

@@ -254,7 +254,7 @@ public:
 };
 
 template <typename Key>
-typename PersistentWBLT<Key>::Node PersistentWBLT<Key>::t[MAXN];
+PersistentWBLT<Key>::Node PersistentWBLT<Key>::t[MAXN];
 
 template <typename Key>
 int PersistentWBLT<Key>::pool = 0;

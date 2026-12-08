@@ -111,6 +111,7 @@ jobs:
             diagnostics=$(mktemp)
             g++ -std=c++26 -Wall -Wextra -include template.cpp $file -fsyntax-only 2>"$diagnostics"
             status=$?
+            cat "$diagnostics" >&2
             annotate_warnings "$diagnostics"
             rm -f "$diagnostics"
             return "$status"

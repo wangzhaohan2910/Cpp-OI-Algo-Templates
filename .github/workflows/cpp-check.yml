@@ -105,7 +105,7 @@ jobs:
                   "${message%%:*}" $line $col $line $col "${message#*:*:*:*: }";;
                 warning*) printf '::warning title=Warning,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
                   "${message%%:*}" $line $col $line $col "${message#*:*:*:*: }";;
-                 error*) printf '::error title=Error,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
+                error*) printf '::error title=Error,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
                   "${message%%:*}" $line $col $line $col "${message#*:*:*:*: }";;
               esac
             done < "$diagnostics"

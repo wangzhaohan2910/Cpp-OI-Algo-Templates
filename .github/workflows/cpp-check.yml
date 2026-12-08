@@ -151,7 +151,7 @@ jobs:
           annotate_warnings "$diagnostics"
           echo "::endgroup::"
           rm -f "$diagnostics"
-
+          echo $fail
           while IFS= read -r -d '' file
           do
             [[ "$file" != "./template.cpp" ]] && compile_combined "$file" || fail=$((fail+1))

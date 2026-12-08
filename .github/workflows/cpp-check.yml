@@ -102,17 +102,17 @@ jobs:
               then
                 message="${line//'%'/'%25'}"
                 message="${message//$'\r'/'%0D'}"
-                printf '::notice title=Note::%s\n' "$message"
+                printf '::notice::%s\n' "$message"
               elif [[ "$line" == *": warning:"* ]]
               then
                 message="${line//'%'/'%25'}"
                 message="${message//$'\r'/'%0D'}"
-                printf '::warning title=Warning::%s\n' "$message"
+                printf '::warning::%s\n' "$message"
               elif [[ "$line" == *": error:"* ]]
               then
                 message="${line//'%'/'%25'}"
                 message="${message//$'\r'/'%0D'}"
-                printf '::error title=Error::%s\n' "$message"
+                printf '::error::%s\n' "$message"
               fi
             done < "$diagnostics"
           }

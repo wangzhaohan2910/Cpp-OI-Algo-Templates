@@ -23,7 +23,7 @@ struct bigint final : std::vector<bool>
     {
         if (*this < 0)
             if (x < 0)
-                *this = -x - -*this;
+                *this = -x - - *this;
             else
                 *this = -(-*this + x);
         else if (x < 0)

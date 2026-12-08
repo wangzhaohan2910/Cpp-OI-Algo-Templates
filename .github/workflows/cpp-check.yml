@@ -93,13 +93,13 @@ jobs:
           annotate_warnings() {
             local diagnostics="$1" line col message
             while IFS= read -r message
-            message="${message//'%'/'%25'}"
-            message="${message//$'\r'/'%0D'}"
-            line="${message#*:}"
-            col="${line#*:}"
-            line="${line%%:*}"
-            col="${col%%:*}"
             do
+              message="${message//'%'/'%25'}"
+              message="${message//$'\r'/'%0D'}"
+              line="${message#*:}"
+              col="${line#*:}"
+              line="${line%%:*}"
+              col="${col%%:*}"
               case "${message#*:*:*: }" in
                 note*) printf '::notice title=Note,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
                   "${message%%:*}" $line $col $line $col "${message#*:*:*:*: }";;

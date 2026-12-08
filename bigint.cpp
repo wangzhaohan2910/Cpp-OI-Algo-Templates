@@ -19,7 +19,16 @@ struct bigint final : std::vector<bool>
     // ==========================================
     // 算术
     bigint &operator+=(const bigint &) &;
-    bigint &operator-=(const bigint &) &;
+    bigint &operator-=(const bigint &x) &
+    {
+        if (*this < 0)
+            if (x < 0)
+                *this = -x - -*this;
+            else
+                *this = -(-*this + x);
+        else if (x < 0)
+            *this += -x;
+    }
     bigint &operator*=(const bigint &) &;
     bigint &operator/=(const bigint &) &;
     bigint &operator%=(const bigint &) &;

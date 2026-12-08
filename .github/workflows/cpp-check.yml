@@ -102,7 +102,7 @@ jobs:
               then
                 message="${line//'%'/'%25'}"
                 message="${message//$'\r'/'%0D'}"
-                printf '::info title=Note::%s\n' "$message"
+                printf '::notice title=Note::%s\n' "$message"
               elif [[ "$line" == *": warning:"* ]]
               then
                 message="${line//'%'/'%25'}"

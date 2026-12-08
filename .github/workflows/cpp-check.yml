@@ -108,7 +108,7 @@ jobs:
                 col="${col%%:*}"
                 printf '::notice title=Note,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s'\
                   "${message%%:*}" $line $col $line $col "${message#*:*:*:*:}"
-              elif [[ "$line" == *": warning:"* ]]
+              elif [[ "$message" == *": warning:"* ]]
               then
                 message="${message//'%'/'%25'}"
                 message="${message//$'\r'/'%0D'}"
@@ -118,7 +118,7 @@ jobs:
                 col="${col%%:*}"
                 printf '::warning title=Warning,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s'\
                   "${message%%:*}" $line $col $line $col "${message#*:*:*:*:}"
-              elif [[ "$line" == *": error:"* ]]
+              elif [[ "$message" == *": error:"* ]]
               then
                 message="${message//'%'/'%25'}"
                 message="${message//$'\r'/'%0D'}"

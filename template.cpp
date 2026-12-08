@@ -17,7 +17,7 @@ typedef unsigned long usize;
 typedef float f32;
 typedef double f64;
 typedef long double f128;
-void main()
+signed main()
 {
     return 0;
 }

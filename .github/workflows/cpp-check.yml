@@ -124,7 +124,7 @@ jobs:
             status=$?
             echo "::group::$file"
             annotate_warnings "$diagnostics"
-            echo "::endgroup"
+            echo "::endgroup::"
             rm -f "$diagnostics"
             return "$status"
           }
@@ -132,7 +132,9 @@ jobs:
           diagnostics=$(mktemp)
           g++ -std=c++26 -Wall -Wextra -fsyntax-only template.cpp 2>"$diagnostics"
           fail=$?
+          echo "::group::template.cpp"
           annotate_warnings "$diagnostics"
+          echo "::endgroup::"
           rm -f "$diagnostics"
 
           while IFS= read -r -d '' file

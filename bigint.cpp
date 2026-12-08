@@ -11,8 +11,7 @@ struct bigint final : std::vector<bool>
     // 1. 构造、析构与基础赋值
     // ==========================================
     bigint() = default;
-    bigint(long long);
-    bigint(unsigned long long);
+    bigint(integral);
 
     // ==========================================
     // 2. 复合赋值运算符 (10个)

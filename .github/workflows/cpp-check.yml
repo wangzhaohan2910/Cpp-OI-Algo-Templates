@@ -145,8 +145,8 @@ jobs:
           }
 
           diagnostics=$(mktemp)
-          g++ -std=c++26 -Wall -Wextra -fsyntax-only template.cpp 2>"$diagnostics"
-          fail=$?
+					fail=0
+          g++ -std=c++26 -Wall -Wextra -fsyntax-only template.cpp 2>"$diagnostics" || fail=1
           echo "::group::template.cpp"
           annotate_warnings "$diagnostics"
           echo "::endgroup::"
@@ -154,8 +154,7 @@ jobs:
 
           while IFS= read -r -d '' file
           do
-            [[ "$file" == "./template.cpp" ]] && continue
-            compile_combined "$file" || fail=1
+            [[ "$file" != "./template.cpp" ]] && compile_combined "$file" || fail=$((fail+1))
           done < <(find . -type f -name '*.cpp' -print0)
 
           exit $fail

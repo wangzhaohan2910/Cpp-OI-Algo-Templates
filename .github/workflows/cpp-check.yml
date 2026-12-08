@@ -106,7 +106,7 @@ jobs:
                 col="${line#*:}"
                 line="${line%%:*}"
                 col="${col%%:*}"
-                printf '::notice title=Note,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
+                printf '::notic title=Note,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
                   "${message%%:*}" $line $col $line $col "${message#*:*:*:*:}"
               elif [[ "$message" == *": warning:"* ]]
               then
@@ -116,7 +116,7 @@ jobs:
                 col="${line#*:}"
                 line="${line%%:*}"
                 col="${col%%:*}"
-                printf '::warning title=Warning,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
+                printf '::warnin title=Warning,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
                   "${message%%:*}" $line $col $line $col "${message#*:*:*:*:}"
               elif [[ "$message" == *": error:"* ]]
               then
@@ -126,7 +126,7 @@ jobs:
                 col="${line#*:}"
                 line="${line%%:*}"
                 col="${col%%:*}"
-                printf '::error title=Error,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
+                printf '::erro title=Error,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
                   "${message%%:*}" $line $col $line $col "${message#*:*:*:*:}"
               fi
             done < "$diagnostics"

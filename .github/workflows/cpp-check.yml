@@ -107,6 +107,7 @@ jobs:
                   "${message%%:*}" $line $col $line $col "${message#*:*:*:*: }";;
                 error*) printf '::error title=Error,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
                   "${message%%:*}" $line $col $line $col "${message#*:*:*:*: }";;
+                 *) echo "$message";;
               esac
             done < "$diagnostics"
           }

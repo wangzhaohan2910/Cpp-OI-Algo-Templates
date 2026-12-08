@@ -84,7 +84,7 @@ jobs:
           fi
 
       - name: Check C++ syntax
-        shell: bash
+        shell: bash {0}
         run: |
           set -uo pipefail
 

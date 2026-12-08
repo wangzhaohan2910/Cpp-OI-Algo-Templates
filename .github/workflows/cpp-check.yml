@@ -112,8 +112,7 @@ jobs:
           }
 
           diagnostics=$(mktemp)
-          g++ -std=c++26 -Wall -Wextra -fsyntax-only template.cpp 2>"$diagnostics"
-          cat "$diagnostics"
+          g++ -std=c++26 -Wall -Wextra -fsyntax-only template.cpp
           fail=$?
           echo "::group::template.cpp"
           annotate_warnings "$diagnostics"

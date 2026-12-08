@@ -107,13 +107,13 @@ jobs:
                   "${message%%:*}" $line $col $line $col "${message#*:*:*:*: }";;
                 error*) printf '::error title=Error,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
                   "${message%%:*}" $line $col $line $col "${message#*:*:*:*: }";;
-                 *) echo "$message";;
               esac
             done < "$diagnostics"
           }
 
           diagnostics=$(mktemp)
           g++ -std=c++26 -Wall -Wextra -fsyntax-only template.cpp 2>"$diagnostics"
+          cat "$diagnostics"
           fail=$?
           echo "::group::template.cpp"
           annotate_warnings "$diagnostics"

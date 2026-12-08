@@ -128,28 +128,19 @@ jobs:
             done < "$diagnostics"
           }
 
-          compile_combined() {
-            local file="$1" diagnostics status
-            diagnostics=$(mktemp)
-            g++ -std=c++26 -Wall -Wextra -include template.cpp $file -fsyntax-only 2>"$diagnostics"
-            status=$?
-            echo "::group::$file"
-            annotate_warnings "$diagnostics"
-            echo "::endgroup::"
-            rm -f "$diagnostics"
-            return "$status"
-          }
-
           diagnostics=$(mktemp)
           g++ -std=c++26 -Wall -Wextra -fsyntax-only template.cpp 2>"$diagnostics"
           fail=$?
           echo "::group::template.cpp"
           annotate_warnings "$diagnostics"
           echo "::endgroup::"
-          rm -f "$diagnostics"
           ((fail)) && exit 255
           while IFS= read -r -d '' file
           do
-            [[ "$file" != "./template.cpp" ]] && { compile_combined "$file" || ((fail++)); }
+            [[ "$file" == "./template.cpp" ]] && continue
+            g++ -std=c++26 -Wall -Wextra -include template.cpp $file -fsyntax-only 2>"$diagnostics" || ((fail++))
+            echo "::group::$file"
+            annotate_warnings "$diagnostics"
+            echo "::endgroup::"
           done < <(find . -type f -name '*.cpp' -print0)
           exit $fail

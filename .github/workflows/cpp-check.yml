@@ -98,7 +98,7 @@ jobs:
             local diagnostics="$1" line col message
             while IFS= read -r message
             do
-              if [[ "${message#*:*:*:}" == note* ]]
+              if [[ "${message#*:*:*: }" == note* ]]
               then
                 message="${message//'%'/'%25'}"
                 message="${message//$'\r'/'%0D'}"
@@ -108,7 +108,7 @@ jobs:
                 col="${col%%:*}"
                 printf '::notice title=Note,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
                   "${message%%:*}" $line $col $line $col "${message#*:*:*:*:}"
-              elif [[ "${message#*:*:*:}" == warning* ]]
+              elif [[ "${message#*:*:*: }" == warning* ]]
               then
                 message="${message//'%'/'%25'}"
                 message="${message//$'\r'/'%0D'}"
@@ -118,7 +118,7 @@ jobs:
                 col="${col%%:*}"
                 printf '::warning title=Warning,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
                   "${message%%:*}" $line $col $line $col "${message#*:*:*:*:}"
-              elif [[ "${message#*:*:*:}" == error* ]]
+              elif [[ "${message#*:*:*: }" == error* ]]
               then
                 message="${message//'%'/'%25'}"
                 message="${message//$'\r'/'%0D'}"

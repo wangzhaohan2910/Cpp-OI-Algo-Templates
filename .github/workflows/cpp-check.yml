@@ -118,7 +118,6 @@ jobs:
           annotate_warnings "$diagnostics"
           echo "::endgroup::"
           ((fail)) && exit 255
-          echo "DEBUG: after first g++, fail=$fail" >&2
           while IFS= read -r -d '' file
           do
             [[ "$file" == "./template.cpp" ]] && continue

@@ -27,7 +27,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Resolve astyle version (follow Arch extra)
+      - name: Resolve Arch astyle version
         id: ver
         run: |
           set -euo pipefail
@@ -55,7 +55,7 @@ jobs:
       # tag 不可变，拿到的永远是正式发布状态——不会拉到编不过的中间态。
       # 实测：3.6.19 -> make release -> AStyle/build/gcc/bin/astyle
       #       -> Artistic Style Version 3.6.19
-      - name: Install astyle (build from the tag Arch pins)
+      - name: Install Arch astyle
         run: |
           set -euo pipefail
           VER="${{ steps.ver.outputs.version }}"
@@ -98,16 +98,21 @@ jobs:
             local diagnostics="$1" line message
             while IFS= read -r line
             do
-              if [[ "$line" == *": warning:"* ]]
+              if [[ "$line" == *": note:"* ]]
               then
                 message="${line//'%'/'%25'}"
                 message="${message//$'\r'/'%0D'}"
-                printf '::warning title=C++ compiler warning::%s\n' "$message"
+                printf '::info title=Note::%s\n' "$message"
+              elif [[ "$line" == *": warning:"* ]]
+              then
+                message="${line//'%'/'%25'}"
+                message="${message//$'\r'/'%0D'}"
+                printf '::warning title=Warning::%s\n' "$message"
               elif [[ "$line" == *": error:"* ]]
               then
                 message="${line//'%'/'%25'}"
                 message="${message//$'\r'/'%0D'}"
-                printf '::error title=C++ compiler error::%s\n' "$message"
+                printf '::error title=Error::%s\n' "$message"
               fi
             done < "$diagnostics"
           }
@@ -117,7 +122,6 @@ jobs:
             diagnostics=$(mktemp)
             g++ -std=c++26 -Wall -Wextra -include template.cpp $file -fsyntax-only 2>"$diagnostics"
             status=$?
-            cat "$diagnostics" >&2
             annotate_warnings "$diagnostics"
             rm -f "$diagnostics"
             return "$status"
@@ -126,7 +130,6 @@ jobs:
           diagnostics=$(mktemp)
           g++ -std=c++26 -Wall -Wextra -fsyntax-only template.cpp 2>"$diagnostics"
           fail=$?
-          cat "$diagnostics" >&2
           annotate_warnings "$diagnostics"
           rm -f "$diagnostics"
 

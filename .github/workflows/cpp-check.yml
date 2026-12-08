@@ -103,7 +103,7 @@ jobs:
                 line="${line%%:*}"
                 col="${col%%:*}"
                 printf '::notice title=Note,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
-                  "${message%%:*}" $line $col $line $col "${message#*:*:*:*:}"
+                  "${message%%:*}" $line $col $line $col "${message#*:*:*:*: }"
               elif [[ "${message#*:*:*: }" == warning* ]]
               then
                 message="${message//'%'/'%25'}"
@@ -113,7 +113,7 @@ jobs:
                 line="${line%%:*}"
                 col="${col%%:*}"
                 printf '::warning title=Warning,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
-                  "${message%%:*}" $line $col $line $col "${message#*:*:*:*:}"
+                  "${message%%:*}" $line $col $line $col "${message#*:*:*:*: }"
               elif [[ "${message#*:*:*: }" == error* ]]
               then
                 message="${message//'%'/'%25'}"
@@ -123,7 +123,7 @@ jobs:
                 line="${line%%:*}"
                 col="${col%%:*}"
                 printf '::error title=Error,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
-                  "${message%%:*}" $line $col $line $col "${message#*:*:*:*:}"
+                  "${message%%:*}" $line $col $line $col "${message#*:*:*:*: }"
               fi
             done < "$diagnostics"
           }

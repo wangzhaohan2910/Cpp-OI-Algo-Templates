@@ -19,5 +19,5 @@ typedef double f64;
 typedef long double f128;
 signed main()
 {
-    return 0;
+    return 271801.l / 99990;
 }

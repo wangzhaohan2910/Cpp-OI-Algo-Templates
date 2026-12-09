@@ -1,4 +1,4 @@
-struct bigint final : std::vector<bool>
+struct bigint final : std::vector<unsigned long long>
 {
     bool is_negative{};
 
@@ -17,7 +17,17 @@ struct bigint final : std::vector<bool>
     // 2. 复合赋值运算符 (10个)
     // ==========================================
     // 算术
-    bigint &operator+=(const bigint &) &;
+    bigint &operator+=(const bigint &x) &
+    {
+        if (*this < 0)
+            if (x < 0)
+                *this = -*this + -x;
+            else
+                *this = x - -*this;
+        else if (x < 0)
+            *this -= -x;
+
+    }
     bigint &operator-=(const bigint &x) &
     {
         if (*this < 0)
@@ -27,9 +37,17 @@ struct bigint final : std::vector<bool>
                 *this = -(-*this + x);
         else if (x < 0)
             *this += -x;
+        else if (*this < x)
+            *this = -(x - *this);
+
     }
-    bigint &operator*=(const bigint &) &;
-    bigint &operator/=(const bigint &) &;
+    bigint &operator*=(const bigint &x) &
+    {
+        is_negative ^= x.is_negative;
+    }
+    bigint &operator/=(const bigint &x) &
+    {
+    }
     bigint &operator%=(const bigint &) &;
     // 位运算
     bigint &operator&=(const bigint &) &;

@@ -108,7 +108,7 @@ jobs:
                 message="${message//'%'/'%25'}"
                 message="${message//$'\n'/'%0A'}"
                 message="${message//$'\r'/'%0D'}"
-                echo "$head,file=$file,line=$line,endLine=$line,col=$col,endColumn=$col::${message#*:*:*:*: }"
+                echo "$head,file=${message%%:*},line=$line,endLine=$line,col=$col,endColumn=$col::${message#*:*:*:*: }"
                 unset head
               else
                 echo "$message"

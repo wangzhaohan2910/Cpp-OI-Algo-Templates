@@ -1,0 +1,10 @@
+{
+  "debug-profiles": [
+    {
+      "id": "e855d6d5-374e-4d82-a6c7-6d50826d9f56",
+      "type": "gdb",
+      "name": "/bin/gdb",
+      "executable": "/bin/gdb"
+    }
+  ]
+}

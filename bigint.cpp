@@ -26,7 +26,6 @@ struct bigint final : std::vector<unsigned long long>
                 *this = x - - *this;
         else if (x < 0)
             *this -= -x;
-
     }
     bigint &operator-=(const bigint &x) &
     {
@@ -39,15 +38,9 @@ struct bigint final : std::vector<unsigned long long>
             *this += -x;
         else if (*this < x)
             *this = -(x - *this);
-
     }
-    bigint &operator*=(const bigint &x) &
-    {
-        is_negative ^= x.is_negative;
-    }
-    bigint &operator/=(const bigint &x) &
-    {
-    }
+    bigint &operator*=(const bigint &) &;
+    bigint &operator/=(const bigint &) &;
     bigint &operator%=(const bigint &) &;
     // 位运算
     bigint &operator&=(const bigint &) &;

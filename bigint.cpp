@@ -21,9 +21,9 @@ struct bigint final : std::vector<unsigned long long>
     {
         if (*this < 0)
             if (x < 0)
-                *this = -*this + -x;
+                *this = - *this + -x;
             else
-                *this = x - -*this;
+                *this = x - - *this;
         else if (x < 0)
             *this -= -x;
 

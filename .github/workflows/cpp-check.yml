@@ -90,31 +90,36 @@ jobs:
 
           # Turn GCC warning diagnostics into GitHub Actions warning annotations,
           # while preserving the original compiler output and exit status.
-          annotate_warnings() {
-            local diagnostics="$1" line col message
+          annotate() {
+            local head line col message
             while IFS= read -r message
             do
-              line="${message#*:}"
-              col="${line#*:}"
-              line="${line%%:*}"
-              col="${col%%:*}"
               case "${message#*:*:*: }" in
-                note*) printf '::notice title=Note,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
-                  "${message%%:*}" $line $col $line $col "${message#*:*:*:*: }";;
-                warning*) printf '::warning title=Warning,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
-                  "${message%%:*}" $line $col $line $col "${message#*:*:*:*: }";;
-                error*) printf '::error title=Error,file=%s,line=%s,col=%s,endLine=%s,endColumn=%s::%s\n'\
-                  "${message%%:*}" $line $col $line $col "${message#*:*:*:*: }";;
-                *) echo "$message"
+                note*) head='::notice title=Note';;
+                warning*) head='::warning title=Warning';;
+                error*) head='::error title=Error';;
               esac
-            done < "$diagnostics"
+              if [ -v head ]
+              then
+                line="${message#*:}"
+                col="${line#*:}"
+                line="${line%%:*}"
+                col="${col%%:*}"
+                message="${message//'%'/'%25'}"
+                message="${message//$'\n'/'%0A'}"
+                message="${message//$'\r'/'%0D'}"
+                echo "$head,file=${message%%:*},line=$line,endLine=$line,col=$col,endColumn=$col::${message#*:*:*:*: }"
+              else
+                echo "$message"
+              fi
+            done < "$1"
           }
 
           diagnostics=$(mktemp)
           g++ -std=c++26 -Wall -Wextra -fsyntax-only template.cpp 2>"$diagnostics"
           fail=$?
           echo "::group::template.cpp"
-          annotate_warnings "$diagnostics"
+          annotate "$diagnostics"
           echo "::endgroup::"
           ((fail)) && exit 255
           while IFS= read -r -d '' file
@@ -122,7 +127,7 @@ jobs:
             [[ "$file" == "./template.cpp" ]] && continue
             g++ -std=c++26 -Wall -Wextra -include template.cpp $file -fsyntax-only 2>"$diagnostics" || ((fail++))
             echo "::group::$file"
-            annotate_warnings "$diagnostics"
+            annotate "$diagnostics"
             echo "::endgroup::"
           done < <(find . -type f -name '*.cpp' -print0)
           exit $fail

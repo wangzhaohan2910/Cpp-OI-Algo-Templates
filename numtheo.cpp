@@ -81,7 +81,7 @@ struct number_theory
 
     explicit number_theory(int p = 998244353) : p{p} {}
 
-    [[nodiscard]] static int pow(int a, int b)
+    [[nodiscard]] int pow(int a, int b)
     {
         int r{1};
         for (; b; a = a * a % p, b >>= 1)
@@ -108,7 +108,7 @@ struct number_theory
             int mi = m % p;
             int ni = n % p;
             if (ni > mi) return 0;
-            res = int(res * 1LL * C_mod(mi, ni) % p);
+            res = int(res * 1LL * C(mi, ni) % p);
             m /= p;
             n /= p;
         }

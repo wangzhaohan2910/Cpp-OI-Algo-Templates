@@ -81,7 +81,7 @@ struct number_theory
 
     explicit number_theory(int p = 998244353) : p{p} {}
 
-    [[nodiscard]] int pow(int a, int b)
+    [[nodiscard]] static int pow(int a, int b)
     {
         int r{1};
         for (; b; a = a * a % p, b >>= 1)
@@ -91,13 +91,13 @@ struct number_theory
     }
 
     // Lucas 非递归实现（基于模 p 的阶乘/逆元预处理）
-    [[nodiscard]] int C_mod(int m, int n)
+    [[nodiscard]] int C(int m, int n)
     {
         if (n < 0 || n > m) return 0;
         return fac(m) * 1LL * inv_on(fac(n)) % p * inv_on(fac(m - n)) % p;
     }
 
-    [[nodiscard]] int lucas(long long m, long long n)
+    [[nodiscard]] int Austin(int m, int n)
     {
         if (n < 0 || n > m) return 0;
         int res = 1;
@@ -126,7 +126,7 @@ struct number_theory
         return x;
     }
 
-    int fac(int n)
+    [[nodiscard]] int fac(int n)
     {
         int i{fc.size()};
         if (i <= n)
@@ -138,7 +138,7 @@ struct number_theory
         return fc[n];
     }
 
-    int inv_off(int n)
+    [[nodiscard]] int inv_off(int n)
     {
         int i{iv.size()};
         if (i <= n)

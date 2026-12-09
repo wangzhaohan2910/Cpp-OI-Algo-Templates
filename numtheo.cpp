@@ -9,71 +9,54 @@ struct number_theory
 
     static int exgcd(int a, int b, int &x, int &y)
     {
-        if (a == 0 && b == 0)
+        if (!a && !b)
+            return x=y=0;
+        if (!a)
+            if (b > 0)
+                return x = 0, y = 1, b;
+            else
+                return x = 0, y = -1, -b;
+        if (!b)
+            if (a > 0)
+                return x = 1, y = 0, a;
+            else
+                return x = -1, y = 0, -a;
+        x = a < 0 ? -1 : 1;
+        y = b < 0 ? -1 : 1;
+        a = abs(a);
+        b = abs(b);
+        const int shift{__builtin_ctzll(a | b)};
+        a >>= shift;
+        b >>= shift;
+        int u{a}, v{b}, P{1}, Q{}, R{}, S{1};
+        auto norm
         {
-            x = y = 0;
-            return 0;
-        }
-        if (a == 0)
-        {
-            x = 0;
-            y = (b > 0) ? 1 : -1;
-            return (b > 0) ? b : -b;   // 要求 b != INT_MIN
-        }
-        if (b == 0)
-        {
-            x = (a > 0) ? 1 : -1;
-            y = 0;
-            return (a > 0) ? a : -a;   // 要求 a != INT_MIN
-        }
-
-        const int sa = (a < 0) ? -1 : 1;
-        const int sb = (b < 0) ? -1 : 1;
-        const int A  = (a < 0) ? -a : a;   // 要求 a != INT_MIN
-        const int B  = (b < 0) ? -b : b;   // 要求 b != INT_MIN
-
-        const int shift = __builtin_ctzll((long long)(A | B));
-        const int x0 = A >> shift;
-        const int y0 = B >> shift;
-
-        int u = x0, v = y0;
-        int P = 1, Q = 0; // P*x0 + Q*y0 = u
-        int R = 0, S = 1; // R*x0 + S*y0 = v
-
-        auto norm = [&](int &P, int &Q)
-        {
-            if (P >= y0)  P -= y0, Q += x0;
-            if (P <= -y0) P += y0, Q -= x0;
+            [&](int &p, int &q)
+            {
+                if (p >= b)  p -= b, q += a;
+                if (p <= -b) p += b, q -= a;
+            }
         };
-
         while (u != v)
         {
             while (!(u & 1))
-            {
-                u >>= 1;
                 if (!(P & 1) && !(Q & 1))
-                    P >>= 1, Q >>= 1;
+                    u >>= 1, P >>= 1, Q >>= 1;
                 else
-                    P = (P + y0) >> 1, Q = -((x0 - Q) >> 1);
-            }
+                    u >>= 1,P = (P + b) >> 1, Q = -((a - Q) >> 1);
             while (!(v & 1))
-            {
-                v >>= 1;
                 if (!(R & 1) && !(S & 1))
-                    R >>= 1, S >>= 1;
+                    v >>= 1, R >>= 1, S >>= 1;
                 else
-                    R = (R + y0) >> 1, S = -((x0 - S) >> 1);
-            }
+                    v >>= 1, R = (R + b) >> 1, S = -((a - S) >> 1);
             if (u > v)
                 u -= v, P -= R, Q -= S, norm(P, Q);
             else if (v > u)
                 v -= u, R -= P, S -= Q, norm(R, S);
         }
-
-        const int g = u << shift;
-        x = sa * P;
-        y = sb * Q;
-        return g;
+        x *= P;
+        y *= Q;
+        return u << shift;
     }
 
     int p;
@@ -113,7 +96,6 @@ struct number_theory
         return res;
     }
 
-    // 使用扩展（Stein）欧几里得求模逆（不使用辗转相除）
     [[nodiscard]] int inv_on(const int n)
     {
         int x, y;

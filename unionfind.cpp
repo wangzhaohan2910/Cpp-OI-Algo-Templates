@@ -9,7 +9,6 @@ struct union_find
             return x;
         return fa[x] = find(fa[x]);
     }
-
     void merge(int x, int y)
     {
         x = find(x);
@@ -27,7 +26,6 @@ struct union_find
         for (int i{}; i <= n; i++)
             fa[i] = i, sz[i] = 1;
     }
-
     ~union_find()
     {
         delete[] fa;

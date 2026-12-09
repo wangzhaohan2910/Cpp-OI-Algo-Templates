@@ -5,19 +5,16 @@ struct matrix
     vector<int> v;
 
     matrix(const int &h, const int &w) : h(h), w(w), v(h * w) {}
-
     matrix(initializer_list<initializer_list<int>> l) : h(l.size()), w(begin(l)->size())
     {
         v.reserve(h * w);
         for (const initializer_list<int> &x : l)
             move(begin(x), end(x), back_inserter(v));
     }
-
     [[nodiscard]] int *operator[](const int &x)
     {
         return v.data() + x * w;
     }
-
     [[nodiscard]] const int *operator[](const int &x) const
     {
         return v.data() + x * w;
@@ -35,10 +32,9 @@ struct matrix
                                r[i][k] %= p;
         return r;
     }
-
     matrix &operator*=(const matrix &rhs) &
     {
-        return (*this) = (*this) * rhs;
+        return *this = *this * rhs;
     }
 
     [[nodiscard]] matrix pow(matrix rhs, int k)
@@ -51,7 +47,6 @@ struct matrix
                 res *= rhs;
         return res;
     }
-
     [[nodiscard]] matrix pow(int k)
     {
         if (h != w)

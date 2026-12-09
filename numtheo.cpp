@@ -10,7 +10,7 @@ struct number_theory
     static int exgcd(int a, int b, int &x, int &y)
     {
         if (!a && !b)
-            return x=y=0;
+            return x = y = 0;
         if (!a)
             if (b > 0)
                 return x = 0, y = 1, b;
@@ -43,7 +43,7 @@ struct number_theory
                 if (!(P & 1) && !(Q & 1))
                     u >>= 1, P >>= 1, Q >>= 1;
                 else
-                    u >>= 1,P = (P + b) >> 1, Q = -((a - Q) >> 1);
+                    u >>= 1, P = (P + b) >> 1, Q = -((a - Q) >> 1);
             while (!(v & 1))
                 if (!(R & 1) && !(S & 1))
                     v >>= 1, R >>= 1, S >>= 1;

@@ -101,8 +101,6 @@ struct number_theory
     {
         if (n < 0 || n > m) return 0;
         int res = 1;
-        // 保证预处理至少到 p-1
-        fac(p - 1);
         while (n > 0 || m > 0)
         {
             int mi = m % p;

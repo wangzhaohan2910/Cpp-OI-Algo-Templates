@@ -7,7 +7,7 @@ struct number_theory
         a ^= b;
     }
 
-    static int exgcd(int a, int b, int &x, int &y)
+    static int exgcd(int a, int b, int &x, int &y) noexcept
     {
         if (!a && !b)
             return x = y = 0;

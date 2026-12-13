@@ -30,7 +30,10 @@ jobs:
       - name: Format cpp files
         run: |
           set -euo pipefail
-          apt-get install astyle
+          git clone --depth 1 https://gitlab.com/saalen/astyle.git /tmp/astyle-head
+          cmake -S /tmp/astyle-head/CmMakeLists.txt -B /tmp/astyle-head/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build /tmp/astyle-head/build -j"$(nproc)"
+          cmake --install /tmp/astyle-head/build
           astyle "*.cpp"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

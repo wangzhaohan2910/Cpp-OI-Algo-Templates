@@ -21,11 +21,30 @@ struct bigint final : std::vector<unsigned long long>
     {
         if (*this < 0)
             if (x < 0)
-                *this = - *this + -x;
+                *this = -(- *this + -x);
             else
                 *this = x - - *this;
         else if (x < 0)
             *this -= -x;
+        else
+        {
+            bool f{};
+            if (size() < x.size())
+                resize(x.size());
+            for (int i{}; i < size(); i++)
+                if (i < x.size())
+                    (*this)[i] += f,
+                    f = (*this)[i] < f,
+                    (*this)[i] += x[i],
+                    f ||= (*this)[i] < x[i];
+                else if (f)
+                    f = !++(*this)[i];
+                else
+                    break;
+            if (f)
+                push_back(1);
+        }
+        return *this;
     }
     bigint &operator-=(const bigint &x) &
     {

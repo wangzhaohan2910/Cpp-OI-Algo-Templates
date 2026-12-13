@@ -33,10 +33,8 @@ struct bigint final : std::vector<unsigned long long>
                 resize(x.size());
             for (int i{}; i < size(); i++)
                 if (i < x.size())
-                    (*this)[i] += f,
-                                  f = (*this)[i] < f,
-                                  (*this)[i] += x[i],
-                                                f |= (*this)[i] < x[i];
+                    (*this)[i] += f, f = (*this)[i] < f,
+                    (*this)[i] += x[i], f |= (*this)[i] < x[i];
                 else if (f)
                     f = !++(*this)[i];
                 else

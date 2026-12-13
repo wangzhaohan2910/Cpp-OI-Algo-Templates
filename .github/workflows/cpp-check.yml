@@ -30,7 +30,7 @@ jobs:
       - name: Format cpp files
         run: |
           set -euo pipefail
-          apt-get install astyle
+          sudo apt-get install astyle
           astyle "*.cpp"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

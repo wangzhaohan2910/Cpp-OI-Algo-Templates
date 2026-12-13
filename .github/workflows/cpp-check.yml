@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           git clone --depth 1 https://gitlab.com/saalen/astyle.git /tmp/astyle-head
-          cmake -S /tmp/astyle-head/CMakeLists.txt -B /tmp/astyle-head/build -DCMAKE_BUILD_TYPE=Release
+          cmake -S /tmp/astyle-head -B /tmp/astyle-head/build -DCMAKE_BUILD_TYPE=Release
           cmake --build /tmp/astyle-head/build -j"$(nproc)"
           cmake --install /tmp/astyle-head/build
           astyle "*.cpp"

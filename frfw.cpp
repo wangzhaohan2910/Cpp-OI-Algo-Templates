@@ -117,8 +117,8 @@ private:
             else if (c == 43)
                 c = get_char();
         }
-            else if (c == 43)
-                c = get_char();
+        else if (c == 43)
+            c = get_char();
 
         T value{};
         for (; c && __builtin_expect(c > 47 && c < 58, 1); c = get_char())

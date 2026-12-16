@@ -107,14 +107,16 @@ private:
         skip_whitespace_and_cache();
 
         char c = get_char();
-        bool f{}
+        bool f{};
 
         if constexpr(is_signed_v<T>)
+        {
             if (c == 45)
                 f = true,
                 c = get_char();
             else if (c == 43)
                 c = get_char();
+        }
             else if (c == 43)
                 c = get_char();
 

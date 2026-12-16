@@ -115,8 +115,8 @@ private:
                 c = get_char();
             else if (c == 43)
                 c = get_char();
-        else if (c == 43)
-            c = get_char();
+            else if (c == 43)
+                c = get_char();
 
         T value{};
         for (; c && __builtin_expect(c > 47 && c < 58, 1); c = get_char())
@@ -238,7 +238,7 @@ public:
         if constexpr(is_same_v<DecayT, char>)
             MmapIO::put(static_cast<char>(value));
         else if constexpr(is_same_v<DecayT, const char * >
-                || is_same_v<DecayT, char * >)
+                          || is_same_v<DecayT, char * >)
             for (const char *p = value; *p; ++p)
                 MmapIO::put(*p);
         else if constexpr(is_integral_v<DecayT>)

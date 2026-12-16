@@ -3,112 +3,81 @@
 #include <unistd.h>
 #include <fcntl.h>
 
-// ============================================================================
-// 底层类 MmapIO：仅提供构造、析构、get、put
-// ============================================================================
-class MmapIO
-{
-private:
-    int fd;
-    size_t file_size;
-    size_t window_pos;
-    size_t window_size;
-    const char *__restrict__ window_data;
-    const char *__restrict__ window_ptr;
-    const char *__restrict__ window_end;
+class MmapIO {
+    static constexpr size_t WINDOW = 1ull << 30;
+    static constexpr size_t OBUFSZ = 1ull << 24;
 
-    static constexpr size_t WINDOW_BYTES = 1ULL << 30;   // 1GB
-    static constexpr size_t OUT_BYTES   = 1ULL << 24;   // 16MB
+    int in_fd, out_fd;
+    size_t file_size = 0;      // 输入文件总大小
+    size_t next_off  = 0;      // 下一次 mmap 的文件偏移
+    const char* base = nullptr; // 当前窗口 mmap 基址
+    const char* cur  = nullptr; // 当前读指针
+    const char* end  = nullptr; // 当前窗口末尾
 
-    char *__restrict__ out_buf;
-    char *__restrict__ out_ptr;
+    char* obuf;
+    char* optr;
 
-    inline void flush()
-    {
-        if (__builtin_expect(out_ptr > out_buf, 0))
-            ::write(STDOUT_FILENO, out_buf, out_ptr - out_buf),
-            out_ptr = out_buf;
+    void flush() {
+        if (optr > obuf) {
+            ::write(out_fd, obuf, optr - obuf);
+            optr = obuf;
+        }
     }
 
-    inline void slide_window()
-    {
-        if (__builtin_expect(window_data != nullptr, 1))
-            munmap(const_cast<char * >(window_data), window_size),
-            window_data = nullptr;
-        if (__builtin_expect(window_pos >= file_size, 0))
-        {
-            window_ptr = window_end = nullptr;
-            window_size = 0;
-            return;
+    void slide() {
+        if (base) {
+            munmap(const_cast<char*>(base), size_t(end - base));
+            base = cur = end = nullptr;
         }
+        if (next_off >= file_size) return;
 
-        window_size = std::min(WINDOW_BYTES, file_size - window_pos);
-        void *p = mmap(nullptr, window_size, PROT_READ,
-                       MAP_PRIVATE | MAP_POPULATE, fd, window_pos);
-        if (__builtin_expect(p == MAP_FAILED, 0))
-            window_data = window_ptr = window_end = nullptr,
-            window_size = 0,
-            file_size = window_pos;
-        else
-            window_data = static_cast<const char *>(p),
-            window_ptr = window_data,
-            window_end = window_data + window_size,
-            window_pos += window_size;
+        size_t len = std::min(WINDOW, file_size - next_off);
+        void* p = mmap(nullptr, len, PROT_READ,
+                       MAP_PRIVATE | MAP_POPULATE, in_fd, next_off);
+        if (p == MAP_FAILED) { file_size = next_off; return; }
+
+        base = static_cast<const char*>(p);
+        cur  = base;
+        end  = base + len;
+        next_off += len;
     }
 
 public:
-    MmapIO()
-        : fd(STDIN_FILENO), file_size(0), window_pos(0), window_size(0),
-          window_data(nullptr), window_ptr(nullptr), window_end(nullptr),
-          out_buf(new char[OUT_BYTES]), out_ptr(out_buf)
+    explicit MmapIO(int infd = STDIN_FILENO, int outfd = STDOUT_FILENO)
+        : in_fd(infd), out_fd(outfd), obuf(new char[OBUFSZ]), optr(obuf)
     {
         struct stat st;
-        if (fstat(fd, &st) == 0 && st.st_size > 0)
-            file_size = st.st_size,
-            slide_window();
+        if (fstat(in_fd, &st) == 0) file_size = st.st_size;
+        if (file_size > 0) slide();
     }
 
-    ~MmapIO()
-    {
+    ~MmapIO() {
         flush();
-        delete[] out_buf;
-        if (window_data != nullptr)
-            munmap(const_cast<char * >(window_data), window_size);
+        delete[] obuf;
+        if (base) munmap(const_cast<char*>(base), size_t(end - base));
     }
 
-    MmapIO(const MmapIO &) = delete;
-    MmapIO &operator=(const MmapIO &) = delete;
+    MmapIO(const MmapIO&) = delete;
+    MmapIO& operator=(const MmapIO&) = delete;
 
-    // ----- 唯一四个公开 API -----
-    inline char get()
-    {
-        if (__builtin_expect(window_ptr < window_end, 1))
-            return *window_ptr++;
-
-        slide_window();
-
-        if (__builtin_expect(window_ptr < window_end, 0))
-            return *window_ptr++;
-
-        return '\0';  // EOF
+    inline char get() {
+        if (__builtin_expect(cur < end, 1)) return *cur++;
+        slide();
+        if (__builtin_expect(cur < end, 0)) return *cur++;
+        return '\0';
     }
 
-    inline void put(char c)
-    {
-        if (__builtin_expect(out_ptr >= out_buf + OUT_BYTES, 0))
-            flush();
-        *out_ptr++ = c;
+    inline void put(char c) {
+        if (__builtin_expect(optr >= obuf + OBUFSZ, 0)) flush();
+        *optr++ = c;
     }
 };
 
-// ============================================================================
-// 抽象类 FastIO：继承 MmapIO，提供 >> 和 <<，跳过空白
-// ============================================================================
 class FastIO : public MmapIO
 {
 private:
-    char cache_;
-    bool has_cache_;
+    char cache_{};
+    bool has_cache_{};
 
     inline char get_char()
     {
@@ -247,7 +216,7 @@ private:
     }
 
 public:
-    FastIO() : cache_('\0'), has_cache_(false) {}
+    FastIO(int infd = STDIN_FILENO, int outfd = STDOUT_FILENO) : MmapIO(infd, outfd) {}
 
     // ---------- 重载 >> ----------
     template <typename T>

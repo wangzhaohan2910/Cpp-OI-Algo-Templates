@@ -3,40 +3,45 @@
 #include <unistd.h>
 #include <fcntl.h>
 
-class MmapIO {
+class MmapIO
+{
     static constexpr size_t WINDOW = 1ull << 30;
     static constexpr size_t OBUFSZ = 1ull << 24;
 
     int in_fd, out_fd;
     size_t file_size = 0;      // 输入文件总大小
     size_t next_off  = 0;      // 下一次 mmap 的文件偏移
-    const char* base = nullptr; // 当前窗口 mmap 基址
-    const char* cur  = nullptr; // 当前读指针
-    const char* end  = nullptr; // 当前窗口末尾
+    const char *base = nullptr; // 当前窗口 mmap 基址
+    const char *cur  = nullptr; // 当前读指针
+    const char *end  = nullptr; // 当前窗口末尾
 
-    char* obuf;
-    char* optr;
+    char *obuf;
+    char *optr;
 
-    void flush() {
-        if (optr > obuf) {
+    void flush()
+    {
+        if (optr > obuf)
+        {
             ::write(out_fd, obuf, optr - obuf);
             optr = obuf;
         }
     }
 
-    void slide() {
-        if (base) {
-            munmap(const_cast<char*>(base), size_t(end - base));
+    void slide()
+    {
+        if (base)
+        {
+            munmap(const_cast<char *>(base), size_t(end - base));
             base = cur = end = nullptr;
         }
         if (next_off >= file_size) return;
 
         size_t len = std::min(WINDOW, file_size - next_off);
-        void* p = mmap(nullptr, len, PROT_READ,
+        void *p = mmap(nullptr, len, PROT_READ,
                        MAP_PRIVATE | MAP_POPULATE, in_fd, next_off);
         if (p == MAP_FAILED) { file_size = next_off; return; }
 
-        base = static_cast<const char*>(p);
+        base = static_cast<const char *>(p);
         cur  = base;
         end  = base + len;
         next_off += len;
@@ -51,23 +56,26 @@ public:
         if (file_size > 0) slide();
     }
 
-    ~MmapIO() {
+    ~MmapIO()
+    {
         flush();
         delete[] obuf;
-        if (base) munmap(const_cast<char*>(base), size_t(end - base));
+        if (base) munmap(const_cast<char * >(base), size_t(end - base));
     }
 
-    MmapIO(const MmapIO&) = delete;
-    MmapIO& operator=(const MmapIO&) = delete;
+    MmapIO(const MmapIO &) = delete;
+    MmapIO &operator=(const MmapIO &) = delete;
 
-    inline char get() {
+    inline char get()
+    {
         if (__builtin_expect(cur < end, 1)) return *cur++;
         slide();
         if (__builtin_expect(cur < end, 0)) return *cur++;
         return '\0';
     }
 
-    inline void put(char c) {
+    inline void put(char c)
+    {
         if (__builtin_expect(optr >= obuf + OBUFSZ, 0)) flush();
         *optr++ = c;
     }

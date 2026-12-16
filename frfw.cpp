@@ -21,19 +21,13 @@ class MmapIO
     void flush()
     {
         if (optr > obuf)
-        {
-            ::write(out_fd, obuf, optr - obuf);
-            optr = obuf;
-        }
+            ::write(out_fd, obuf, optr - obuf), optr = obuf;
     }
 
     void slide()
     {
         if (base)
-        {
-            munmap(const_cast<char *>(base), size_t(end - base));
-            base = cur = end = nullptr;
-        }
+            munmap(const_cast<char *>(base), size_t(end - base)), base = cur = end = nullptr;
         if (next_off >= file_size) return;
 
         size_t len = std::min(WINDOW, file_size - next_off);
@@ -52,7 +46,7 @@ public:
         : in_fd(infd), out_fd(outfd), obuf(new char[OBUFSZ]), optr(obuf)
     {
         struct stat st;
-        if (fstat(in_fd, &st) == 0) file_size = st.st_size;
+        if (!fstat(in_fd, &st)) file_size = st.st_size;
         if (file_size > 0) slide();
     }
 
@@ -71,12 +65,13 @@ public:
         if (__builtin_expect(cur < end, 1)) return *cur++;
         slide();
         if (__builtin_expect(cur < end, 0)) return *cur++;
-        return '\0';
+        return 0;
     }
 
     inline void put(char c)
     {
-        if (__builtin_expect(optr >= obuf + OBUFSZ, 0)) flush();
+        if (__builtin_expect(optr >= obuf + OBUFSZ, 0))
+            flush();
         *optr++ = c;
     }
 };
@@ -104,7 +99,7 @@ private:
     inline void skip_whitespace_and_cache()
     {
         char c = get_char();
-        while (__builtin_expect(c != '\0', 1) && c <= ' ')
+        while (__builtin_expect(c, 1) && c <= ' ')
             c = get_char();
         unget_char(c);
     }

@@ -71,7 +71,7 @@ public:
             flush();
         *optr++ = c;
     }
-inline char *gets_s(char *s, size_t n)
+    inline char *gets_s(char *s, size_t n)
     {
         if (!s || n == 0) return nullptr;
         size_t i = 0;
@@ -84,7 +84,7 @@ inline char *gets_s(char *s, size_t n)
                 if (cur >= end) break;                       // EOF
             }
             const char *p = static_cast<const char *>(
-                memchr(cur, '\n', size_t(end - cur)));
+                                memchr(cur, '\n', size_t(end - cur)));
             size_t seg = p ? size_t(p - cur) : size_t(end - cur);
 
             if (!over)
@@ -101,22 +101,24 @@ inline char *gets_s(char *s, size_t n)
         s[i] = '\0';
         return s;
     }
-// 行为对齐 puts：输出到 '\0' 为止，再补一个 '\n'
-int puts(const char *s)
-{
-    if (!s) return -1;
-    size_t len = strlen(s);
-    while (len > 0)
+    // 行为对齐 puts：输出到 '\0' 为止，再补一个 '\n'
+    int puts(const char *s)
     {
-        size_t avail = OBUFSZ - size_t(optr - obuf);
-        if (avail == 0) { flush(); avail = OBUFSZ; }
-        size_t k = min(len, avail);
-        memcpy(optr, s, k);
-        optr += k; s += k; len -= k;
+        if (!s) return -1;
+        size_t len = strlen(s);
+        while (len > 0)
+        {
+            size_t avail = OBUFSZ - size_t(optr - obuf);
+            if (avail == 0) { flush(); avail = OBUFSZ; }
+            size_t k = min(len, avail);
+            memcpy(optr, s, k);
+            optr += k;
+            s += k;
+            len -= k;
+        }
+        put('\n');
+        return 0;
     }
-    put('\n');
-    return 0;
-}
 };
 
 class FastIO : public MmapIO

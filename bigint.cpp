@@ -17,6 +17,7 @@ struct bigint final : std::vector<unsigned long long>
     // 2. 复合赋值运算符 (10个)
     // ==========================================
     // 算术
+    // ==========================================
     bigint &operator+=(const bigint &x) &
     {
         if (*this < 0)

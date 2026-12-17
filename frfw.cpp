@@ -73,15 +73,17 @@ public:
     }
     inline char *gets_s(char *s, size_t n)
     {
-        if (!s || n == 0) return nullptr;
-        size_t i = 0;
-        bool over = false, hit_nl = false;
+        if (!s || !n)
+            return nullptr;
+        size_t i{};
+        bool over{}, hit_nl{};
         for (;;)
         {
             if (__builtin_expect(cur >= end, 0))
             {
                 slide();
-                if (cur >= end) break;                       // EOF
+                if (cur >= end)
+                    break;                       // EOF
             }
             const char *p = static_cast<const char *>(
                                 memchr(cur, '\n', size_t(end - cur)));
@@ -90,15 +92,21 @@ public:
             if (!over)
             {
                 size_t room = n - 1 - i;
-                if (seg <= room) { memcpy(s + i, cur, seg); i += seg; }
-                else             { memcpy(s + i, cur, room); i += room; over = true; }
+                if (seg <= room)
+                    memcpy(s + i, cur, seg),
+                        i += seg;
+                else 
+                    memcpy(s + i, cur, room),
+                        i += room,
+                        over = true;
             }
-            if (p) { cur = p + 1; hit_nl = true; break; }    // 消费 '\n'
+            if (p) { 
+                cur = p + 1; hit_nl = true; break; }    // 消费 '\n'
             cur = end;                                       // 跨窗口
         }
-        if (over) return nullptr;                            // 超长：丢弃余行后失败
-        if (!hit_nl && i == 0) return nullptr;               // 首字节即 EOF
-        s[i] = '\0';
+        if (!hit_nl && !i || over)
+            return nullptr;                            // 超长：丢弃余行后失败
+        s[i] = 0;
         return s;
     }
     // 行为对齐 puts：输出到 '\0' 为止，再补一个 '\n'
@@ -109,7 +117,9 @@ public:
         while (len > 0)
         {
             size_t avail = OBUFSZ - size_t(optr - obuf);
-            if (avail == 0) { flush(); avail = OBUFSZ; }
+            if (avail == 0) 
+                flush(),
+                    avail = OBUFSZ;
             size_t k = min(len, avail);
             memcpy(optr, s, k);
             optr += k;

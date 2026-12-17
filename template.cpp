@@ -3,7 +3,6 @@
 using namespace std;
 using namespace __gnu_cxx;
 using namespace __gnu_pbds;
-using namespace __gnu_debug;
 typedef short i16;
 typedef unsigned short u16;
 typedef int i32;

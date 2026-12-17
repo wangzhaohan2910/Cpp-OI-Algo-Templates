@@ -102,7 +102,7 @@ public:
         return s;
     }
     // 行为对齐 puts：输出到 '\0' 为止，再补一个 '\n'
-    int puts(const char *s)
+    inline int puts(const char *s)
     {
         if (!s) return -1;
         size_t len = strlen(s);
@@ -195,7 +195,7 @@ private:
 
         long double value{};
         while (c && __builtin_expect(c > 47 && c < 58, 1))
-            value = value * 10.0L + (c ^ 48),
+            value = value * 10.L + (c ^ 48),
             c = get_char();
 
         if (c == 46)
@@ -203,7 +203,7 @@ private:
             c = get_char();
             long double frac{};
             for (long double factor{.1L}; c && __builtin_expect(c > 47 && c < 58, 1); c = get_char())
-                frac += (c ^ 48) * factor, factor *= 0.1L;
+                frac += (c ^ 48) * factor, factor *= .1L;
             value += frac;
         }
 

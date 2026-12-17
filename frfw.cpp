@@ -121,7 +121,7 @@ public:
         while (len > 0)
         {
             size_t avail = OBUFSZ - size_t(optr - obuf);
-            if (avail == 0)
+            if (!avail)
                 flush(),
                 avail = OBUFSZ;
             size_t k = min(len, avail);

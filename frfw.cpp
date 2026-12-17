@@ -94,14 +94,18 @@ public:
                 size_t room = n - 1 - i;
                 if (seg <= room)
                     memcpy(s + i, cur, seg),
-                        i += seg;
-                else 
+                    i += seg;
+                else
                     memcpy(s + i, cur, room),
-                        i += room,
-                        over = true;
+                    i += room,
+                         over = true;
             }
-            if (p) { 
-                cur = p + 1; hit_nl = true; break; }    // 消费 '\n'
+            if (p)
+            {
+                cur = p + 1;
+                hit_nl = true;
+                break;
+            }    // 消费 '\n'
             cur = end;                                       // 跨窗口
         }
         if (!hit_nl && !i || over)
@@ -117,9 +121,9 @@ public:
         while (len > 0)
         {
             size_t avail = OBUFSZ - size_t(optr - obuf);
-            if (avail == 0) 
+            if (avail == 0)
                 flush(),
-                    avail = OBUFSZ;
+                avail = OBUFSZ;
             size_t k = min(len, avail);
             memcpy(optr, s, k);
             optr += k;

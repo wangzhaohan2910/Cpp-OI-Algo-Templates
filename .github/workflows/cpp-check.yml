@@ -22,18 +22,25 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
-      - name: Format cpp files
-        id: format
+      - name: Setup Git Config
+        uses: qoomon/actions--setup-git@v1.0.0
+        
+      - name: Clone astyle from gitlab remote
+        run: git clone --depth 1 https://gitlab.com/saalen/astyle.git /tmp/astyle
+
+      - name: Compile astyle
         run: |
           set -euo pipefail
-          git clone --depth 1 https://gitlab.com/saalen/astyle.git /tmp/astyle
           cmake /tmp/astyle -B /tmp/astyle
           make -C /tmp/astyle -j$(nproc)
-          /tmp/astyle/AStyle/astyle "*.cpp"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Format source codes
+        run: /tmp/astyle/AStyle/astyle "*.cpp"
+
+      - name: Commit and push to github remote
+        run: |
           git add -A
           if ! git diff --cached --quiet
           then
@@ -53,7 +60,7 @@ jobs:
 
     steps:
       - name: Check out formatted repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: ${{ needs.format.outputs.commit }}
 

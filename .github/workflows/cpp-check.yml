@@ -93,12 +93,14 @@ jobs:
             fi
           done < "$diagnostics"
           echo "::endgroup::"
+          rm "$diagnostics"
           exit $fail
 
       - name: Lint other C++ source files
         run: |
           set +e
           fail=0
+          diagnostics=$(mktemp)
           while IFS= read -r -d '' file
           do
             [[ "$file" == "./template.cpp" ]] && continue
@@ -128,4 +130,5 @@ jobs:
             done < "$diagnostics"
             echo "::endgroup::"
           done < <(find . -type f -name '*.cpp' -print0)
+          rm "$diagnostics"
           exit $fail

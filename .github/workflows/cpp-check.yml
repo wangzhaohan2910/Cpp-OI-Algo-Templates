@@ -63,10 +63,47 @@ jobs:
         with:
           ref: ${{ needs.format.outputs.commit }}
 
-      - name: Check C++ syntax
+      - name: Lint template.cpp
         run: |
           set +e
-          annotate() {
+          diagnostics=$(mktemp)
+          g++ -std=c++26 -Wall -Wextra -fsyntax-only template.cpp 2>"$diagnostics"
+          fail=$?
+          echo "::group::template.cpp"
+          while IFS= read -r message
+          do
+            case "${message#*:*:*: }" in
+              note*) head='::notice title=Note';;
+              warning*) head='::warning title=Warning';;
+              error*) head='::error title=Error';;
+            esac
+            if [ -v head ]
+            then
+              line="${message#*:}"
+              col="${line#*:}"
+              line="${line%%:*}"
+              col="${col%%:*}"
+              message="${message//'%'/'%25'}"
+              message="${message//$'\n'/'%0A'}"
+              message="${message//$'\r'/'%0D'}"
+              echo "$head,file=${message%%:*},line=$line,endLine=$line,col=$col,endColumn=$col::${message#*:*:*:*: }"
+              unset head
+            else
+              echo "$message"
+            fi
+          done < "$diagnostics"
+          echo "::endgroup::"
+          exit $fail
+
+      - name: Lint other C++ source files
+        run: |
+          set +e
+          fail=0
+          while IFS= read -r -d '' file
+          do
+            [[ "$file" == "./template.cpp" ]] && continue
+            g++ -std=c++26 -Wall -Wextra -include template.cpp $file -fsyntax-only 2>"$diagnostics" || ((fail++))
+            echo "::group::$file"
             local head line col message
             while IFS= read -r message
             do
@@ -89,22 +126,7 @@ jobs:
               else
                 echo "$message"
               fi
-            done < "$1"
-          }
-
-          diagnostics=$(mktemp)
-          g++ -std=c++26 -Wall -Wextra -fsyntax-only template.cpp 2>"$diagnostics"
-          fail=$?
-          echo "::group::template.cpp"
-          annotate "$diagnostics"
-          echo "::endgroup::"
-          ((fail)) && exit 255
-          while IFS= read -r -d '' file
-          do
-            [[ "$file" == "./template.cpp" ]] && continue
-            g++ -std=c++26 -Wall -Wextra -include template.cpp $file -fsyntax-only 2>"$diagnostics" || ((fail++))
-            echo "::group::$file"
-            annotate "$diagnostics"
+            done < "$diagnostics"
             echo "::endgroup::"
           done < <(find . -type f -name '*.cpp' -print0)
           exit $fail

@@ -25,14 +25,13 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Setup Git Config
-        uses: qoomon/actions--setup-git@v1.0.0
+        uses: qoomon/actions--setup-git@v1
         
       - name: Clone astyle from gitlab remote
         run: git clone --depth 1 https://gitlab.com/saalen/astyle.git /tmp/astyle
 
       - name: Compile astyle
         run: |
-          set -euo pipefail
           cmake /tmp/astyle -B /tmp/astyle
           make -C /tmp/astyle -j$(nproc)
 
@@ -65,12 +64,8 @@ jobs:
           ref: ${{ needs.format.outputs.commit }}
 
       - name: Check C++ syntax
-        shell: bash {0}
         run: |
-          set -uo pipefail
-
-          # Turn GCC warning diagnostics into GitHub Actions warning annotations,
-          # while preserving the original compiler output and exit status.
+          set +e
           annotate() {
             local head line col message
             while IFS= read -r message

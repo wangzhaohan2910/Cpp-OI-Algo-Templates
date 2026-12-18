@@ -86,7 +86,7 @@ public:
                     break;                       // EOF
             }
             const char *p = static_cast<const char *>(
-                                memchr(cur, '\n', size_t(end - cur)));
+                                memchr(cur, 10, size_t(end - cur)));
             size_t seg = p ? size_t(p - cur) : size_t(end - cur);
 
             if (!over)
@@ -130,7 +130,7 @@ public:
             s += k;
             len -= k;
         }
-        put('\n');
+        put(10);
         return 0;
     }
 };

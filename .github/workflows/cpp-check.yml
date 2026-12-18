@@ -104,7 +104,6 @@ jobs:
             [[ "$file" == "./template.cpp" ]] && continue
             g++ -std=c++26 -Wall -Wextra -include template.cpp $file -fsyntax-only 2>"$diagnostics" || ((fail++))
             echo "::group::$file"
-            local head line col message
             while IFS= read -r message
             do
               case "${message#*:*:*: }" in

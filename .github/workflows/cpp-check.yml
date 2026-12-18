@@ -16,18 +16,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  format-and-check:
+  format:
     runs-on: ubuntu-latest
     timeout-minutes: 1
     if: github.actor != 'github-actions[bot]'
     permissions:
       contents: write
+    outputs:
+      commit: ${{ steps.format.outputs.commit }}
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Format cpp files
+        id: format
         run: |
           set -euo pipefail
           git clone --depth 1 https://gitlab.com/saalen/astyle.git /tmp/astyle
@@ -43,6 +46,21 @@ jobs:
             git commit -m "style: format C++ files with astyle"
             git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
           fi
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: format
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    if: github.actor != 'github-actions[bot]'
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out formatted repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.format.outputs.commit }}
 
       - name: Check C++ syntax
         shell: bash {0}

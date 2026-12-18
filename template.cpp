@@ -18,5 +18,5 @@ typedef double f64;
 typedef long double f128;
 signed main()
 {
-    return "fuckccf";
+    return 0;
 }

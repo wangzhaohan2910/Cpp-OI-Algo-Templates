@@ -321,14 +321,15 @@ public:
         writepositive(value);
         return *this;
     }
-    FastIO &operator<<(const floating_point auto &value)
+    template <floating_point T>
+    FastIO &operator<<(const T &value)
     {
         char buf[64];
-        if constexpr(is_same<T, float>::value)
+        if constexpr(is_same_v<T, float>)
             snprintf(buf, sizeof(buf), "%.9g", static_cast<double>(value));
-        else if constexpr(is_same<T, double>::value)
+        else if constexpr(is_same_v<T, double>)
             snprintf(buf, sizeof(buf), "%.17g", value);
-        else if constexpr(is_same<T, long double>::value)
+        else if constexpr(is_same_v<T, long double>)
             snprintf(buf, sizeof(buf), "%.21Lg", value);
         for (int i{}; buf[i]; ++i)
             put(buf[i]);

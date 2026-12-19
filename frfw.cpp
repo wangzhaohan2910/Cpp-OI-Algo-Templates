@@ -306,7 +306,6 @@ public:
             c = get();
         if (__builtin_expect(c, 1))
             unget(c);
-        value = move(value);
         return *this;
     }
 
@@ -325,11 +324,11 @@ public:
     FastIO &operator<<(const floating_point auto &value)
     {
         char buf[64];
-        if constexpr(is_same<DecayT, float>::value)
+        if constexpr(is_same<T, float>::value)
             snprintf(buf, sizeof(buf), "%.9g", static_cast<double>(value));
-        else if constexpr(is_same<DecayT, double>::value)
+        else if constexpr(is_same<T, double>::value)
             snprintf(buf, sizeof(buf), "%.17g", value);
-        else if constexpr(is_same<DecayT, long double>::value)
+        else if constexpr(is_same<T, long double>::value)
             snprintf(buf, sizeof(buf), "%.21Lg", value);
         for (int i{}; buf[i]; ++i)
             put(buf[i]);

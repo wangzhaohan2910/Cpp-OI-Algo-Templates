@@ -2,8 +2,11 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <fcntl.h>
-
-class MmapIO
+template<typename T>
+concept chars = std::is_same_v<std::remove_cv_t<T>, char>
+    || std::is_same_v<std::remove_cv_t<T>, signed char>
+    || std::is_same_v<std::remove_cv_t<T>, unsigned char>;
+struct MmapIO
 {
     static constexpr size_t WINDOW = 1ull << 30, OBUFSZ = 1ull << 24;
     int in_fd, out_fd;
@@ -33,7 +36,6 @@ class MmapIO
         next_off += len;
     }
 
-public:
     explicit MmapIO(int infd = STDIN_FILENO, int outfd = STDOUT_FILENO)
         : in_fd(infd), out_fd(outfd), obuf(new char[OBUFSZ]), optr(obuf)
     {
@@ -60,7 +62,7 @@ public:
         if (__builtin_expect(cur < end, 1))
             return *cur++;
         slide();
-        if (__builtin_expect(cur < end, 0))
+        if (__builtin_expect(cur < end, 1))
             return *cur++;
         return 0;
     }
@@ -141,7 +143,7 @@ class FastIO : public MmapIO
     char cache_{};
     bool has_cache_{};
 
-    char get_char()
+    char get()
     {
         if (__builtin_expect(!has_cache_, 1))
             return get();
@@ -149,91 +151,91 @@ class FastIO : public MmapIO
         return cache_;
     }
 
-    void unget_char(char c)
+    void unget(char c)
     {
         cache_ = c;
         has_cache_ = true;
     }
 
-    void skip_whitespace_and_cache()
+    void trim()
     {
-        char c = get_char();
+        char c = get();
         while (__builtin_expect(c, 1) && c < 33)
-            c = get_char();
-        unget_char(c);
+            c = get();
+        unget(c);
     }
 
     template <integral T>
-    T parse_integer()
+    T parse()
     {
-        skip_whitespace_and_cache();
+        trim();
 
-        char c = get_char();
+        char c = get();
         bool f{};
 
         if constexpr(is_signed_v<T>)
         {
             if (c == 45)
                 f = true,
-                c = get_char();
+                c = get();
             else if (c == 43)
-                c = get_char();
+                c = get();
         }
         else if (c == 43)
-            c = get_char();
+            c = get();
 
         T value{};
-        for (; c && __builtin_expect(c > 47 && c < 58, 1); c = get_char())
+        for (; __builtin_expect(c > 47 && c < 58, 1); c = get())
             if (f)
                 value = value * 10 - (c ^ 48);
             else
                 value = value * 10 + (c ^ 48);
         if (__builtin_expect(c, 1))
-            unget_char(c);
+            unget(c);
         return value;
     }
 
     // ---------- 浮点数解析 ----------
-    template <floating_point T>
-    T parse_float()
+    template<floating_point T>
+    T parse()
     {
-        skip_whitespace_and_cache();
+        trim();
 
-        char c = get_char();
+        char c = get();
         int sign{1};
         if (c == 45)
             sign = -1,
-            c = get_char();
+            c = get();
         else if (c == 43)
-            c = get_char();
+            c = get();
 
         long double value{};
-        while (c && __builtin_expect(c > 47 && c < 58, 1))
+        while (__builtin_expect(c > 47 && c < 58, 1))
             value = value * 10.L + (c ^ 48),
-            c = get_char();
+            c = get();
 
         if (c == 46)
         {
-            c = get_char();
+            c = get();
             long double frac{};
-            for (long double factor{.1L}; c && __builtin_expect(c > 47 && c < 58, 1); c = get_char())
+            for (long double factor{.1L}; __builtin_expect(c > 47 && c < 58, 1); c = get())
                 frac += (c ^ 48) * factor, factor *= .1L;
             value += frac;
         }
 
         if (c == 69 || c == 101)
         {
-            c = get_char();
+            c = get();
             int exp_sign = 1;
             if (c == 45)
                 exp_sign = -1,
-                c = get_char();
+                c = get();
             else if (c == 43)
-                c = get_char();
+                c = get();
             unsigned short exp_val{};
-            while (c && __builtin_expect(c > 47 && c < 58, 1))
+            while (__builtin_expect(c > 47 && c < 58, 1))
                 exp_val = exp_val * 10 + (c ^ 48),
-                c = get_char();
+                c = get();
             long double exp_pow{1.L};
             for (int i{}; i < exp_val; ++i)
                 exp_pow *= 10.L;
@@ -243,14 +245,13 @@ class FastIO : public MmapIO
         }
 
         if (__builtin_expect(c, 1))
-            unget_char(c);
+            unget(c);
 
-        return static_cast<T>(value * sign);
+        return value * sign;
     }
 
     // ---------- 输出无符号整数 ----------
-    template <typename U>
-    void write_unsigned_impl(U value)
+    void writepositive(integral auto value)
     {
         char buf[40];
         int n{};
@@ -265,73 +266,90 @@ public:
     FastIO(int infd = STDIN_FILENO, int outfd = STDOUT_FILENO) : MmapIO(infd, outfd) {}
 
     // ---------- 重载 >> ----------
-    template <typename T>
+    template <integral T> requires (!chars<T>)
     FastIO &operator>>(T& value)
     {
-        using DecayT = decay_t<T>;
-        if constexpr(is_same_v<DecayT, char>)
-        {
-            skip_whitespace_and_cache();
-            char c = get_char();
-            value = static_cast<DecayT>(c);
-        }
-        else if constexpr(is_integral_v<DecayT>)
-            value = parse_integer<DecayT>();
-        else if constexpr(is_floating_point_v<DecayT>)
-            value = parse_float<DecayT>();
-        else if constexpr(is_same_v<DecayT, string>)
-        {
-            skip_whitespace_and_cache();
-            string s;
-            char c = get_char();
-            while (__builtin_expect(c, 1) && c > 32)
-                s.push_back(c),
-                c = get_char();
-            if (__builtin_expect(c, 1))
-                unget_char(c);
-            value = move(s);
-        }
+        value = parse<T>();
+        return *this;
+    }
+    template <floating_point T>
+    FastIO &operator>>(T& value)
+    {
+        value = parse<T>();
+        return *this;
+    }
+    FastIO &operator>>(chars auto& value)
+    {
+        trim();
+        value = get();
+        return *this;
+    }
+    FastIO &operator>>(chars auto* value)
+    {
+        trim();
+        char c = get();
+        while (__builtin_expect(c, 1) && c > 32)
+            *value++ = c,
+            c = get();
+        *value = 0;
+        if (__builtin_expect(c, 1))
+            unget(c);
+        return *this;
+    }
+    FastIO &operator>>(string& value)
+    {
+        trim();
+        value = "";
+        char c = get();
+        while (__builtin_expect(c, 1) && c > 32)
+            value.push_back(c),
+            c = get();
+        if (__builtin_expect(c, 1))
+            unget(c);
+        value = move(value);
         return *this;
     }
 
     // ---------- 重载 << ----------
-    template <typename T>
+    template <integral T> requires (!chars<T>)
     FastIO &operator<<(const T& value)
     {
-        using DecayT = decay_t<T>;
-        if constexpr(is_same_v<DecayT, char>)
-            put(static_cast<char>(value));
-        else if constexpr(is_same_v<DecayT, const char * >
-                          || is_same_v<DecayT, char * >)
-            for (const char *p = value; *p; ++p)
-                put(*p);
-        else if constexpr(is_integral_v<DecayT>)
-            if constexpr(is_signed_v<DecayT>)
-                if (value < 0)
-                {
-                    MmapIO::put(45);
-                    using UT = make_unsigned_t<DecayT>;
-                    write_unsigned_impl(static_cast<UT>(-static_cast<UT>(value)));
-                }
-                else
-                    write_unsigned_impl(static_cast<make_unsigned_t<DecayT>>(value));
-            else
-                write_unsigned_impl(value);
-        else if constexpr(is_floating_point_v<DecayT>)
-        {
-            char buf[64];
-            if constexpr(is_same<DecayT, float>::value)
-                snprintf(buf, sizeof(buf), "%.9g", static_cast<double>(value));
-            else if constexpr(is_same<DecayT, double>::value)
-                snprintf(buf, sizeof(buf), "%.17g", value);
-            else if constexpr(is_same<DecayT, long double>::value)
-                snprintf(buf, sizeof(buf), "%.21Lg", value);
-            for (int i{}; buf[i]; ++i)
-                put(buf[i]);
-        }
-        else if constexpr(is_same<DecayT, string>::value)
-            for (char c : value)
-                put(c);
+        if constexpr(is_signed_v<T>)
+            if (value < 0)
+                return put(45),
+                writepositive(-static_cast<make_unsigned_t<T>>(value)),
+                *this;
+        writepositive(value);
+        return *this;
+    }
+    FastIO &operator<<(const floating_point auto &value)
+    {
+        char buf[64];
+        if constexpr(is_same<DecayT, float>::value)
+            snprintf(buf, sizeof(buf), "%.9g", static_cast<double>(value));
+        else if constexpr(is_same<DecayT, double>::value)
+            snprintf(buf, sizeof(buf), "%.17g", value);
+        else if constexpr(is_same<DecayT, long double>::value)
+            snprintf(buf, sizeof(buf), "%.21Lg", value);
+        for (int i{}; buf[i]; ++i)
+            put(buf[i]);
+        return *this;
+    }
+    FastIO &operator<<(chars auto *value)
+    {
+        while (*value)
+            put(*value++);
+        return *this;
+    }
+    FastIO &operator<<(const chars auto &value)
+    {
+        put(value);
+        return *this;
+    }
+    FastIO &operator<<(const string &value)
+    {
+        for (char c: value)
+            put(c);
         return *this;
     }
 } cio;

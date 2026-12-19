@@ -4,8 +4,8 @@
 #include <fcntl.h>
 template<typename T>
 concept chars = std::is_same_v<std::remove_cv_t<T>, char>
-    || std::is_same_v<std::remove_cv_t<T>, signed char>
-    || std::is_same_v<std::remove_cv_t<T>, unsigned char>;
+                || std::is_same_v<std::remove_cv_t<T>, signed char>
+                || std::is_same_v<std::remove_cv_t<T>, unsigned char>;
 struct MmapIO
 {
     static constexpr size_t WINDOW = 1ull << 30, OBUFSZ = 1ull << 24;
@@ -266,7 +266,7 @@ public:
     FastIO(int infd = STDIN_FILENO, int outfd = STDOUT_FILENO) : MmapIO(infd, outfd) {}
 
     // ---------- 重载 >> ----------
-    template <integral T> requires (!chars<T>)
+    template <integral T> requires(!chars<T>)
     FastIO &operator>>(T& value)
     {
         value = parse<T>();
@@ -311,14 +311,14 @@ public:
     }
 
     // ---------- 重载 << ----------
-    template <integral T> requires (!chars<T>)
+    template <integral T> requires(!chars<T>)
     FastIO &operator<<(const T& value)
     {
         if constexpr(is_signed_v<T>)
             if (value < 0)
                 return put(45),
-                writepositive(-static_cast<make_unsigned_t<T>>(value)),
-                *this;
+                       writepositive(-static_cast<make_unsigned_t<T>>(value)),
+                       *this;
         writepositive(value);
         return *this;
     }
@@ -348,7 +348,7 @@ public:
     }
     FastIO &operator<<(const string &value)
     {
-        for (char c: value)
+        for (char c : value)
             put(c);
         return *this;
     }

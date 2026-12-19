@@ -55,7 +55,7 @@ public:
     MmapIO(const MmapIO &) = delete;
     MmapIO &operator=(const MmapIO &) = delete;
 
-    inline char get()
+    char get()
     {
         if (__builtin_expect(cur < end, 1))
             return *cur++;
@@ -65,13 +65,14 @@ public:
         return 0;
     }
 
-    inline void put(char c)
+    void put(char c)
     {
         if (__builtin_expect(optr >= obuf + OBUFSZ, 0))
             flush();
         *optr++ = c;
     }
-    inline char *gets_s(char *s, size_t n)
+
+    char *gets_s(char *s, size_t n)
     {
         if (!s || !n)
             return nullptr;
@@ -114,7 +115,7 @@ public:
         return s;
     }
     // 行为对齐 puts：输出到 '\0' 为止，再补一个 '\n'
-    inline int puts(const char *s)
+    int puts(const char *s)
     {
         if (!s) return -1;
         size_t len = strlen(s);
@@ -137,25 +138,24 @@ public:
 
 class FastIO : public MmapIO
 {
-private:
     char cache_{};
     bool has_cache_{};
 
-    inline char get_char()
+    char get_char()
     {
         if (__builtin_expect(!has_cache_, 1))
-            return MmapIO::get();
+            return get();
         has_cache_ = false;
         return cache_;
     }
 
-    inline void unget_char(char c)
+    void unget_char(char c)
     {
         cache_ = c;
         has_cache_ = true;
     }
 
-    inline void skip_whitespace_and_cache()
+    void skip_whitespace_and_cache()
     {
         char c = get_char();
         while (__builtin_expect(c, 1) && c < 33)
@@ -258,7 +258,7 @@ private:
             buf[n++] = static_cast<char>(48 ^ (value % 10));
         while (value /= 10);
         while (n--)
-            MmapIO::put(buf[n]);
+            put(buf[n]);
     }
 
 public:
@@ -300,11 +300,11 @@ public:
     {
         using DecayT = decay_t<T>;
         if constexpr(is_same_v<DecayT, char>)
-            MmapIO::put(static_cast<char>(value));
+            put(static_cast<char>(value));
         else if constexpr(is_same_v<DecayT, const char * >
                           || is_same_v<DecayT, char * >)
             for (const char *p = value; *p; ++p)
-                MmapIO::put(*p);
+                put(*p);
         else if constexpr(is_integral_v<DecayT>)
             if constexpr(is_signed_v<DecayT>)
                 if (value < 0)
@@ -327,11 +327,11 @@ public:
             else if constexpr(is_same<DecayT, long double>::value)
                 snprintf(buf, sizeof(buf), "%.21Lg", value);
             for (int i{}; buf[i]; ++i)
-                MmapIO::put(buf[i]);
+                put(buf[i]);
         }
         else if constexpr(is_same<DecayT, string>::value)
             for (char c : value)
-                MmapIO::put(c);
+                put(c);
         return *this;
     }
 } cio;

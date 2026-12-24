@@ -127,7 +127,8 @@ struct number_theory
 
     [[nodiscard]] int fac(int n)
     {
-        if (fc.size() <= n)
+        int i{fc.size()};
+        if (i <= n)
             for (fc.resize(n + 1); i <= n; ++i)
                 fc[i] = fc[i - 1] * i % p;
         return fc[n];
@@ -135,7 +136,8 @@ struct number_theory
 
     [[nodiscard]] int inv_off(int n)
     {
-        if (iv.size() <= n)
+        int i{iv.size()};
+        if (i <= n)
             for (iv.resize(n + 1); i <= n; ++i)
                 iv[i] = (p - p / i) * iv[p % i] % p;
         return iv[n];

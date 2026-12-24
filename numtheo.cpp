@@ -90,19 +90,22 @@ struct number_theory
     // Lucas 非递归实现（基于模 p 的阶乘/逆元预处理）
     [[nodiscard]] int C(int m, int n)
     {
-        if (n < 0 || n > m) return 0;
+        if (n < 0 || n > m)
+            return 0;
         return fac(m) * 1LL * inv_on(fac(n)) % p * inv_on(fac(m - n)) % p;
     }
 
     [[nodiscard]] int Austin(int m, int n)
     {
-        if (n < 0 || n > m) return 0;
+        if (n < 0 || n > m)
+            return 0;
         int res = 1;
         while (n > 0 || m > 0)
         {
             int mi = m % p;
             int ni = n % p;
-            if (ni > mi) return 0;
+            if (ni > mi)
+                return 0;
             res = int(res * 1LL * C(mi, ni) % p);
             m /= p;
             n /= p;
@@ -114,33 +117,27 @@ struct number_theory
     {
         int x, y;
         int g = exgcd(n, p, x, y);
-        if (g != 1) return -1; // inverse does not exist
+        if (g != 1)
+            return -1; // inverse does not exist
         x %= p;
-        if (x < 0) x += p;
+        if (x < 0)
+            x += p;
         return x;
     }
 
     [[nodiscard]] int fac(int n)
     {
-        int i{fc.size()};
-        if (i <= n)
-        {
-            fc.resize(n + 1);
-            for (; i <= n; ++i)
+        if (fc.size() <= n)
+            for (fc.resize(n + 1); i <= n; ++i)
                 fc[i] = fc[i - 1] * i % p;
-        }
         return fc[n];
     }
 
     [[nodiscard]] int inv_off(int n)
     {
-        int i{iv.size()};
-        if (i <= n)
-        {
-            iv.resize(n + 1);
-            for (; i <= n; ++i)
+        if (iv.size() <= n)
+            for (iv.resize(n + 1); i <= n; ++i)
                 iv[i] = (p - p / i) * iv[p % i] % p;
-        }
         return iv[n];
     }
 };

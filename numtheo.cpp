@@ -7,6 +7,20 @@ struct number_theory
         a ^= b;
     }
 
+    static bool prime_on(int n) noexcept
+    {
+        if (n < 2)
+            return false;
+        if (n < 4)
+            return true;
+        if (!(n & 1) || !(n % 3))
+            return false;
+        for (int i{5}; i * i <= n; ++i)
+            if (!(n % i) || !(n % i + 2))
+                return false;
+        return true;
+    }
+
     static int exgcd(int a, int b, int &x, int &y) noexcept
     {
         if (!a && !b)
